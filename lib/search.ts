@@ -53,11 +53,9 @@ export function createSearch<T extends Listing>(products: readonly T[]) {
         )
       )
         continue
-      if (
-        !terms.length ||
-        references.some((code) => code.includes(reference)) ||
-        terms.every((term) => fields.some((v) => v.includes(term)))
-      ) {
+      const remaining = terms.filter((term) => !fields.some((v) => v.includes(term)))
+      const oem = remaining.join('')
+      if (!oem || references.some((code) => code.includes(reference) || code.includes(oem))) {
         matches.push(p)
       }
     }
@@ -73,11 +71,11 @@ OEM Kodu: ${p.oem.join(', ')}
 Ürün Linki: ${site.origin}/urunler/${p.slug}`)
 }
 export function vehicleLink(params: URLSearchParams) {
-  const field = (key: string) =>
-    params
-      .get(key)
-      ?.slice(0, 120)
-      .replace(/[\r\n]/g, ' ') || '-'
+  const field = (key: string) => {
+    // Bound allocation before counting Unicode code points, including surrogate pairs.
+    const value = params.get(key)?.slice(0, 240) || '-'
+    return Array.from(value).slice(0, 120).join('').replace(/[\r\n]/g, ' ')
+  }
   return whatsappLink(`Merhaba, aracım için uygun yedek parça arıyorum.
 
 Araç Markası: ${field('arac')}

@@ -17,6 +17,23 @@ import { contact } from '../lib/contact'
 const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
+
+test('Marka ve boşluklu OEM kodu aynı sorguda birlikte aranır', () => {
+  for (const product of products) {
+    const code = normalize(product.oem[0])
+    const spaced = code.slice(0, 3) + ' ' + code.slice(3)
+    for (const parca of [product.brand + ' ' + spaced, spaced + ' ' + product.brand]) {
+      assert.ok(find({ parca }).includes(product), product.slug)
+    }
+    assert.equal(find({ parca: 'bulunmayanmarka ' + spaced }).length, 0)
+  }
+})
+
+test('WhatsApp alan sınırında emoji bölünmez', () => {
+  const parca = 'ş'.repeat(119) + '🚗'
+  const text = new URL(vehicleLink(new URLSearchParams({ parca }))).searchParams.get('text')
+  assert.ok(text?.endsWith(parca))
+})
 test('Türkçe arama', () => {
   assert.equal(normalize('İĞŞıçÖÜ'), 'igsicou')
   for (const parca of [
