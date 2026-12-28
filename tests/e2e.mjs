@@ -10,6 +10,26 @@ const errors = [],
   links = new Set(),
   issues = {}
 try {
+  // Cold mobile visit, before any navigation warms the browser cache.
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  })
+  await mobile.goto(url, { waitUntil: 'networkidle' })
+  const initial = await mobile.evaluate(() => {
+    const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    return {
+      requests: entries.length,
+      bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0),
+      prefetches: entries.filter(entry => new URL(entry.name).searchParams.has('_rsc')).length,
+    }
+  })
+  await mobile.close()
+  console.log('Mobile initial load', initial)
+  assert.equal(initial.prefetches, 0, 'Unexpected initial route requests')
+  assert.ok(initial.requests <= 40, 'Mobile request budget exceeded')
+  assert.ok(initial.bytes > 0 && initial.bytes <= 1024 * 1024, 'Mobile transfer budget exceeded')
+
   const p = await browser.newPage({ reducedMotion: 'reduce' })
   p.setDefaultTimeout(process.env.CI ? 15000 : 6000)
   p.on('response', response => {
