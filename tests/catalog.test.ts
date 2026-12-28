@@ -1,0 +1,105 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { normalize, searchProducts, modelsFor, productLink, vehicleLink } from '../lib/search'
+import { products, categories, brands, getProduct, getCategory } from '../lib/data'
+import { validateOrigin, whatsappLink } from '../lib/site'
+import { contact } from '../lib/contact'
+
+const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
+test('Türkçe arama', () => {
+  assert.equal(normalize('İĞŞıçÖÜ'), 'igsicou')
+  for (const parca of [
+    'fren balatasi',
+    'yag filtresi',
+    'debriyaj',
+    'SÜSPANSİYON',
+    'skf',
+    '0986494204',
+    '0 986 494 204',
+  ])
+    assert.ok(find({ parca }).length, parca)
+  assert.equal(find({ parca: '!!!' }).length, 0)
+})
+test('Tüm kategori ve marka çiftleri', () => {
+  for (const c of categories)
+    for (const b of brands)
+      assert.deepEqual(
+        find({ kategori: c.slug, marka: b.name }),
+        products.filter((p) => p.category === c.slug && p.brand === b.name),
+      )
+  assert.equal(find({ kategori: 'yok' }).length, 0)
+})
+test('Uyumluluk aynı kayıtta olmalı', () => {
+  assert.ok(modelsFor('Volkswagen').includes('Golf VII'))
+  assert.ok(!modelsFor('Ford').includes('Golf VII'))
+  for (const p of products)
+    for (const f of p.fits) {
+      const q = { arac: f.brand, model: f.model }
+      assert.ok(find(q).includes(p))
+      assert.equal(find({ ...q, yil: String(f.from || 2015) }).includes(p), !!f.from)
+      if (f.to) assert.ok(!find({ ...q, yil: String(f.to + 1) }).includes(p))
+    }
+  assert.equal(find({ arac: 'Ford', model: 'Golf VII' }).length, 0)
+  assert.equal(
+    find({
+      arac: 'Volkswagen',
+      model: 'Golf VII',
+      yil: '2016',
+      parca: 'balatasi',
+      marka: 'Bosch',
+      kategori: 'fren-sistemleri',
+    }).length,
+    1,
+  )
+})
+test('Kimlik, adres ve görsel bütünlüğü', () => {
+  assert.equal(new Set(products.map((p) => p.id)).size, products.length)
+  assert.equal(getProduct('yok'), undefined)
+  for (const p of products) {
+    assert.equal(getProduct(p.slug), p)
+    assert.ok(getCategory(p.category))
+    for (const image of p.gallery) assert.ok(image.alt && existsSync('public' + image.src))
+  }
+})
+test('WhatsApp', () => {
+  const message = (url: string) => new URL(url).searchParams.get('text') || ''
+  assert.match(whatsappLink(), /^https:\/\/wa.me\/90\d{10}\?text=/)
+  for (const p of products)
+    for (const part of [p.slug, p.name, p.brand, ...p.oem])
+      assert.ok(message(productLink(p)).includes(part))
+  assert.match(message(vehicleLink(new URLSearchParams({ parca: 'yağ & filtre' }))), /yağ & filtre/)
+})
+test('Ortam', () => {
+  assert.equal(validateOrigin('https://example.org/'), 'https://example.org')
+  for (const url of [
+    'http://example.org',
+    'javascript:alert(1)',
+    'https://example.org/a',
+    'https://u:p@example.org',
+  ])
+    assert.throws(() => validateOrigin(url))
+})
+test('İletişim alanları', () => {
+  const body = {
+    ad: ' Test ',
+    telefon: '0 (532) 000 00 00',
+    eposta: '',
+    mesaj: 'deneme',
+    konu: '',
+    website: '',
+  }
+  const result = contact.parse(body)
+  assert.equal(result.telefon, '+905320000000')
+  assert.equal(result.ad, 'Test')
+  for (const invalid of [
+    { ad: ' ' },
+    { telefon: '123' },
+    { eposta: 'a@' },
+    { website: 'spam' },
+    { mesaj: ' ' },
+    { mesaj: 'x'.repeat(2001) },
+    { konu: 'a'.repeat(121) },
+  ])
+    assert.ok(!contact.safeParse({ ...body, ...invalid }).success)
+})

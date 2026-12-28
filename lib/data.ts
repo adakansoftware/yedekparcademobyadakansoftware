@@ -1,22 +1,4 @@
-export const site = {
-  name: 'Adakan Yedek Parça',
-  slogan: 'Aracınız İçin Doğru Parça.',
-  phoneDisplay: '0212 000 00 00',
-  phoneHref: 'tel:+902120000000',
-  email: 'info@adakanyedekparca.com',
-  addressLine1: 'Organize Sanayi Bölgesi, 12. Cadde No: 00',
-  addressLine2: 'Ümraniye / İstanbul',
-  hours: 'Pzt – Cmt: 08.00 – 19.00',
-  hoursShort: 'Pzt – Cmt 08.00 – 19.00',
-  instagramHref: 'https://www.instagram.com/',
-  directionsHref:
-    'https://www.google.com/maps/search/?api=1&query=Organize+Sanayi+B%C3%B6lgesi+%C3%9Cmraniye+%C4%B0stanbul',
-}
-
-export function whatsappLink(message = 'Merhaba, aracım için parça sormak istiyorum.') {
-  return `https://wa.me/902120000000?text=${encodeURIComponent(message)}`
-}
-
+export { site, whatsappLink } from './site'
 export const mainNav = [
   { label: 'Ana Sayfa', href: '/' },
   { label: 'Hakkımızda', href: '/hakkimizda' },
@@ -173,7 +155,16 @@ export const brands: Brand[] = [
   },
 ]
 
+export type Fit = { brand: string; model: string; from?: number; to?: number }
 export type Product = {
+  id: string
+  order: number
+  published: boolean
+  fits: Fit[]
+  manufacturerRef?: string
+  subcategory?: string
+  related?: string[]
+  seo?: { title: string; description: string }
   slug: string
   name: string
   brand: string
@@ -188,8 +179,18 @@ export type Product = {
   tag?: string
 }
 
-export const products: Product[] = [
+type CatalogEntry = Omit<Product, 'compatibility'> & { notes?: string[] }
+const catalog: CatalogEntry[] = [
   {
+    id: 'AD-1',
+    order: 1,
+    published: true,
+    fits: [
+      { brand: 'Volkswagen', model: 'Golf VII', from: 2012, to: 2020 },
+      { brand: 'Audi', model: 'A3 8V', from: 2012, to: 2020 },
+      { brand: 'Seat', model: 'Leon Mk3', from: 2012, to: 2020 },
+      { brand: 'Škoda', model: 'Octavia Mk3', from: 2013, to: 2020 },
+    ],
     slug: 'bosch-on-fren-balatasi',
     name: 'Bosch Ön Fren Balatası',
     brand: 'Bosch',
@@ -197,12 +198,6 @@ export const products: Product[] = [
     oem: ['0 986 494 204', '0 986 494 205'],
     summary:
       'Ön aks için seramik karışımlı fren balata seti. Sessiz frenleme ve dengeli aşınma için geliştirilmiş formül.',
-    compatibility: [
-      'Volkswagen Golf VII (2012–2020)',
-      'Audi A3 8V (2012–2020)',
-      'Seat Leon Mk3 (2012–2020)',
-      'Škoda Octavia Mk3 (2013–2020)',
-    ],
     specs: [
       { label: 'Malzeme', value: 'Seramik karışım' },
       { label: 'Konum', value: 'Ön aks' },
@@ -217,6 +212,15 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'AD-2',
+    order: 2,
+    published: true,
+    fits: [
+      { brand: 'Volkswagen', model: 'Golf VII 1.6 TDI' },
+      { brand: 'Audi', model: 'A3 8V 1.6 TDI' },
+      { brand: 'Seat', model: 'Leon Mk3 1.6 TDI' },
+      { brand: 'Škoda', model: 'Octavia Mk3 1.6 TDI' },
+    ],
     slug: 'mann-yag-filtresi',
     name: 'Mann Yağ Filtresi',
     brand: 'Mann-Filter',
@@ -224,12 +228,6 @@ export const products: Product[] = [
     oem: ['W 712/95', 'HU 6013 x'],
     summary:
       'Motor yağının temizliğini koruyan, yüksek filtrasyon kapasiteli vidalı tip yağ filtresi.',
-    compatibility: [
-      'Volkswagen Golf VII 1.6 TDI',
-      'Audi A3 8V 1.6 TDI',
-      'Seat Leon Mk3 1.6 TDI',
-      'Škoda Octavia Mk3 1.6 TDI',
-    ],
     specs: [
       { label: 'Tip', value: 'Vidalı (spin-on)' },
       { label: 'Bağlantı', value: '3/4"–16 UNF' },
@@ -244,19 +242,21 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'AD-3',
+    order: 3,
+    published: true,
+    fits: [
+      { brand: 'BMW', model: '3 Serisi (F30)' },
+      { brand: 'BMW', model: '1 Serisi (F20)' },
+      { brand: 'BMW', model: '4 Serisi (F32)' },
+      { brand: 'BMW', model: '2 Serisi (F22)' },
+    ],
     slug: 'brembo-fren-diski',
     name: 'Brembo Fren Diski',
     brand: 'Brembo',
     category: 'fren-sistemleri',
     oem: ['09.A417.11', '09.A417.13'],
-    summary:
-      'Delikli ve kanallı yüzey yapısıyla ısıyı hızlı atan, havalandırmalı ön fren diski.',
-    compatibility: [
-      'BMW 3 Serisi (F30)',
-      'BMW 1 Serisi (F20)',
-      'BMW 4 Serisi (F32)',
-      'BMW 2 Serisi (F22)',
-    ],
+    summary: 'Delikli ve kanallı yüzey yapısıyla ısıyı hızlı atan, havalandırmalı ön fren diski.',
     specs: [
       { label: 'Çap', value: '330 mm' },
       { label: 'Kalınlık', value: '24 mm' },
@@ -274,6 +274,15 @@ export const products: Product[] = [
     tag: 'Öne Çıkan',
   },
   {
+    id: 'AD-4',
+    order: 4,
+    published: true,
+    fits: [
+      { brand: 'Renault', model: 'Clio IV 0.9 TCe' },
+      { brand: 'Dacia', model: 'Duster 1.2 TCe' },
+      { brand: 'Nissan', model: 'Qashqai 1.2 DIG-T' },
+      { brand: 'Renault', model: 'Captur 0.9 TCe' },
+    ],
     slug: 'ngk-atesleme-bujisi',
     name: 'NGK Ateşleme Bujisi',
     brand: 'NGK',
@@ -281,12 +290,6 @@ export const products: Product[] = [
     oem: ['ILKAR7B11', '91215'],
     summary:
       'İridyum elektrotlu, uzun ömürlü ateşleme bujisi. Dengeli kıvılcım ve verimli yanma için tasarlandı.',
-    compatibility: [
-      'Renault Clio IV 0.9 TCe',
-      'Dacia Duster 1.2 TCe',
-      'Nissan Qashqai 1.2 DIG-T',
-      'Renault Captur 0.9 TCe',
-    ],
     specs: [
       { label: 'Elektrot', value: 'İridyum' },
       { label: 'Tırnak aralığı', value: '1,1 mm' },
@@ -301,6 +304,15 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'AD-5',
+    order: 5,
+    published: true,
+    fits: [
+      { brand: 'Ford', model: 'Focus III', from: 2011, to: 2018 },
+      { brand: 'Ford', model: 'C-Max II', from: 2010, to: 2019 },
+      { brand: 'Ford', model: 'Kuga II', from: 2012, to: 2019 },
+      { brand: 'Volvo', model: 'V40', from: 2012, to: 2019 },
+    ],
     slug: 'sachs-amortisor',
     name: 'Sachs Amortisör',
     brand: 'Sachs',
@@ -308,12 +320,6 @@ export const products: Product[] = [
     oem: ['315 867', '315 868'],
     summary:
       'Ön aks için gazlı monötüp amortisör. Yol tutuşu ve sürüş konforunu birlikte gözeten sönümleme.',
-    compatibility: [
-      'Ford Focus III (2011–2018)',
-      'Ford C-Max II (2010–2019)',
-      'Ford Kuga II (2012–2019)',
-      'Volvo V40 (2012–2019)',
-    ],
     specs: [
       { label: 'Tip', value: 'Gazlı monötüp' },
       { label: 'Konum', value: 'Ön aks' },
@@ -328,6 +334,15 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'AD-6',
+    order: 6,
+    published: true,
+    fits: [
+      { brand: 'Volkswagen', model: 'Passat B7' },
+      { brand: 'Audi', model: 'A4 B8' },
+      { brand: 'Škoda', model: 'Superb II' },
+      { brand: 'Volkswagen', model: 'Tiguan (5N)' },
+    ],
     slug: 'skf-rulman-seti',
     name: 'SKF Rulman Seti',
     brand: 'SKF',
@@ -335,12 +350,6 @@ export const products: Product[] = [
     oem: ['VKBA 3655', 'VKBA 3656'],
     summary:
       'Ön teker için rulman, göbek ve contadan oluşan komple set. ABS sensörüyle uyumlu yapı.',
-    compatibility: [
-      'Volkswagen Passat B7',
-      'Audi A4 B8',
-      'Škoda Superb II',
-      'Volkswagen Tiguan (5N)',
-    ],
     specs: [
       { label: 'Konum', value: 'Ön teker' },
       { label: 'İçerik', value: 'Rulman + göbek + conta' },
@@ -355,18 +364,20 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'AD-7',
+    order: 7,
+    published: true,
+    fits: [
+      { brand: 'Mercedes-Benz', model: 'C 180 (W204)' },
+      { brand: 'Mercedes-Benz', model: 'E 200 (W212)' },
+      { brand: 'Mercedes-Benz', model: 'C 200 (W205)' },
+    ],
     slug: 'mahle-hava-filtresi',
     name: 'Mahle Hava Filtresi',
     brand: 'Mahle',
     category: 'filtre-grubu',
     oem: ['LX 1847', 'LX 1847/1'],
-    summary:
-      'Motora giren havayı toz ve partiküllerden arındıran panel tip hava filtresi.',
-    compatibility: [
-      'Mercedes-Benz C 180 (W204)',
-      'Mercedes-Benz E 200 (W212)',
-      'Mercedes-Benz C 200 (W205)',
-    ],
+    summary: 'Motora giren havayı toz ve partiküllerden arındıran panel tip hava filtresi.',
     specs: [
       { label: 'Tip', value: 'Panel filtre' },
       { label: 'Filtre ortamı', value: 'Selüloz' },
@@ -380,6 +391,15 @@ export const products: Product[] = [
     ],
   },
   {
+    id: 'AD-8',
+    order: 8,
+    published: true,
+    fits: [
+      { brand: 'Volkswagen', model: 'Passat B7 2.0 TDI' },
+      { brand: 'Volkswagen', model: 'Golf VII 2.0 TDI' },
+      { brand: 'Audi', model: 'A4 B8 2.0 TDI' },
+      { brand: 'Škoda', model: 'Superb II 2.0 TDI' },
+    ],
     slug: 'mahle-piston-seti',
     name: 'Mahle Piston Seti',
     brand: 'Mahle',
@@ -387,12 +407,6 @@ export const products: Product[] = [
     oem: ['002 56 00', '002 57 00'],
     summary:
       'Yüksek sıcaklığa dayanıklı alüminyum alaşımdan üretilmiş, segmanları takılı piston seti.',
-    compatibility: [
-      'Volkswagen Passat B7 2.0 TDI',
-      'Volkswagen Golf VII 2.0 TDI',
-      'Audi A4 B8 2.0 TDI',
-      'Škoda Superb II 2.0 TDI',
-    ],
     specs: [
       { label: 'Malzeme', value: 'Dövme alüminyum alaşım' },
       { label: 'Çap', value: '82,5 mm' },
@@ -406,6 +420,10 @@ export const products: Product[] = [
     ],
   },
   {
+    id: 'AD-9',
+    order: 9,
+    published: true,
+    fits: [],
     slug: 'bosch-fren-hidroligi',
     name: 'Bosch Fren Hidroliği',
     brand: 'Bosch',
@@ -413,7 +431,7 @@ export const products: Product[] = [
     oem: ['DOT 4', '1 987 479 104'],
     summary:
       'DOT 4 standardında, yüksek kaynama noktalı fren hidroliği. ABS ve ESP sistemleriyle uyumlu.',
-    compatibility: ['DOT 4 uyumlu tüm hidrolik fren sistemleri'],
+    notes: ['DOT 4 uyumlu tüm hidrolik fren sistemleri'],
     specs: [
       { label: 'Standart', value: 'DOT 4' },
       { label: 'Hacim', value: '1 L' },
@@ -427,14 +445,21 @@ export const products: Product[] = [
     ],
   },
   {
+    id: 'AD-10',
+    order: 10,
+    published: true,
+    fits: [
+      { brand: 'Ford', model: 'Focus III' },
+      { brand: 'Ford', model: 'Fiesta VI' },
+      { brand: 'Ford', model: 'Kuga II' },
+      { brand: 'Ford', model: 'B-Max' },
+    ],
     slug: 'valeo-silecek-seti',
     name: 'Valeo Silecek Seti',
     brand: 'Valeo',
     category: 'kaporta-aksesuar',
     oem: ['575659', '574311'],
-    summary:
-      'Düz kement yapılı, sessiz ve iz bırakmayan ön silecek seti. Kauda bağlantıya uygun.',
-    compatibility: ['Ford Focus III', 'Ford Fiesta VI', 'Ford Kuga II', 'Ford B-Max'],
+    summary: 'Düz kement yapılı, sessiz ve iz bırakmayan ön silecek seti. Kauda bağlantıya uygun.',
     specs: [
       { label: 'Tip', value: 'Düz kement (flat)' },
       { label: 'Uzunluk', value: '650 / 450 mm' },
@@ -448,6 +473,10 @@ export const products: Product[] = [
     ],
   },
   {
+    id: 'AD-11',
+    order: 11,
+    published: true,
+    fits: [],
     slug: 'valeo-far-ampulu',
     name: 'Valeo Far Ampulü',
     brand: 'Valeo',
@@ -455,7 +484,7 @@ export const products: Product[] = [
     oem: ['H7 12V 55W', '64150'],
     summary:
       'H7 duy tipi halogen far ampulü. Standart renk sıcaklığında güçlü ve homojen ışık dağılımı.',
-    compatibility: ['H7 duy tipine uygun tüm araç modelleri'],
+    notes: ['H7 duy tipine uygun tüm araç modelleri'],
     specs: [
       { label: 'Tip', value: 'H7' },
       { label: 'Güç', value: '55 W' },
@@ -469,6 +498,15 @@ export const products: Product[] = [
     ],
   },
   {
+    id: 'AD-12',
+    order: 12,
+    published: true,
+    fits: [
+      { brand: 'Volkswagen', model: 'Golf VI 1.6 TDI' },
+      { brand: 'Audi', model: 'A3 8P 1.6 TDI' },
+      { brand: 'Škoda', model: 'Yeti 1.6 TDI' },
+      { brand: 'Volkswagen', model: 'Jetta VI 1.6 TDI' },
+    ],
     slug: 'sachs-debriyaj-seti',
     name: 'Sachs Debriyaj Seti',
     brand: 'Sachs',
@@ -476,12 +514,6 @@ export const products: Product[] = [
     oem: ['3000 951 023', '1878 077'],
     summary:
       'Disk, baskı ve debriyaj rulmanından oluşan komple set. Yumuşak pedal hissi ve net kavrama.',
-    compatibility: [
-      'Volkswagen Golf VI 1.6 TDI',
-      'Audi A3 8P 1.6 TDI',
-      'Škoda Yeti 1.6 TDI',
-      'Volkswagen Jetta VI 1.6 TDI',
-    ],
     specs: [
       { label: 'Çap', value: '228 mm' },
       { label: 'İçerik', value: 'Disk + baskı + rulman' },
@@ -496,31 +528,20 @@ export const products: Product[] = [
   },
 ]
 
+export const products: Product[] = catalog
+  .filter((p) => p.published)
+  .sort((a, b) => a.order - b.order)
+  .map(({ notes, ...p }) => ({
+    ...p,
+    compatibility: [
+      ...p.fits.map(
+        (f) => f.brand + ' ' + f.model + (f.from && f.to ? ' (' + f.from + '–' + f.to + ')' : ''),
+      ),
+      ...(notes || []),
+    ],
+  }))
 export function getProduct(slug: string) {
   return products.find((product) => product.slug === slug)
 }
 
 export const featuredProducts = products.filter((product) => product.featured)
-
-export const vehicleBrands = [
-  'Audi',
-  'BMW',
-  'Ford',
-  'Mercedes-Benz',
-  'Renault',
-  'Škoda',
-  'Volkswagen',
-  'Diğer',
-]
-
-export const vehicleModels = [
-  'Golf / A3 / Leon',
-  'Focus / C-Max',
-  '3 Serisi / 1 Serisi',
-  'C Serisi / E Serisi',
-  'Clio / Captur',
-  'Passat / Superb',
-  'Diğer',
-]
-
-export const vehicleYears = ['2026', '2024', '2022', '2020', '2018', '2016', '2014', '2012 ve öncesi']

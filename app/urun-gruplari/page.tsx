@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import { metadataFor, Schema } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -7,15 +7,16 @@ import { Reveal } from '@/components/reveal'
 import { WhatsAppCta } from '@/components/whatsapp-cta'
 import { categories } from '@/lib/data'
 
-export const metadata: Metadata = {
-  title: 'Ürün Grupları',
-  description:
-    'Motor parçaları, fren sistemleri, filtre grubu, süspansiyon, elektrik, debriyaj, yağ ve bakım ürünleri ile kaporta ve aksesuar gruplarını keşfedin.',
-}
+export const metadata = metadataFor(
+  '/urun-gruplari',
+  'Ürün Grupları',
+  'Motor parçaları, fren sistemleri, filtre grubu, süspansiyon, elektrik, debriyaj, yağ ve bakım ürünleri ile kaporta ve aksesuar gruplarını keşfedin.',
+)
 
 export default function UrunGruplariPage() {
   return (
     <>
+      <Schema path="/urun-gruplari" label="Ürün Grupları" />
       <PageHero
         crumb="Ürün Grupları"
         eyebrow="KATALOG"
@@ -28,10 +29,7 @@ export default function UrunGruplariPage() {
           {categories.map((category, index) => (
             <Reveal key={category.slug} delay={(index % 2) * 100}>
               <article className="group h-full border border-line bg-card transition-colors duration-300 hover:border-carbon">
-                <Link
-                  href={`/urunler?kategori=${category.slug}`}
-                  className="flex h-full flex-col"
-                >
+                <Link href={`/urunler?kategori=${category.slug}`} className="flex h-full flex-col">
                   <div className="relative aspect-[16/10] overflow-hidden bg-paper">
                     <Image
                       src={category.image}

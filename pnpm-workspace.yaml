@@ -3,3 +3,12 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+overrides:
+  'terser@<5.51.3': ^5.51.3
+  'semver@>=6 <6.3.2': ^6.3.2
+nodeLinker: hoisted

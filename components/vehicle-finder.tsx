@@ -1,19 +1,11 @@
 'use client'
 
-import type { FormEvent, ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { CarFront, ChevronDown, Search } from 'lucide-react'
-import { vehicleBrands, vehicleModels, vehicleYears } from '@/lib/data'
+import { vehicleBrands, modelsFor, vehicleYears } from '@/lib/search'
 
-function Field({
-  id,
-  label,
-  children,
-}: {
-  id: string
-  label: string
-  children: ReactNode
-}) {
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col justify-center border-b border-line px-5 py-3 sm:border-r lg:border-b-0">
       <label
@@ -38,17 +30,19 @@ const selectClass =
 
 export function VehicleFinder() {
   const router = useRouter()
+  const [brand, setBrand] = useState('')
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    router.push('/urunler')
+    const params = new URLSearchParams()
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (typeof value === 'string' && value.trim()) params.set(key, value.trim())
+    }
+    router.push('/urunler' + (params.size ? '?' + params : ''))
   }
 
   return (
-    <section
-      aria-labelledby="arac-bul-baslik"
-      className="relative z-20 -mt-16 sm:-mt-20 lg:-mt-28"
-    >
+    <section aria-labelledby="arac-bul-baslik" className="relative z-20 -mt-16 sm:-mt-20 lg:-mt-28">
       <div className="wrap">
         <form
           onSubmit={handleSubmit}
@@ -75,10 +69,14 @@ export function VehicleFinder() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.05fr_0.8fr_1.35fr_auto]">
             <Field id="marka-secin" label="Marka Seçin">
-              <select id="marka-secin" name="marka" defaultValue="" className={selectClass}>
-                <option value="" disabled>
-                  Seçiniz
-                </option>
+              <select
+                id="marka-secin"
+                name="arac"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className={selectClass}
+              >
+                <option value="">Seçiniz</option>
                 {vehicleBrands.map((brand) => (
                   <option key={brand}>{brand}</option>
                 ))}
@@ -86,11 +84,16 @@ export function VehicleFinder() {
             </Field>
 
             <Field id="model-secin" label="Model Seçin">
-              <select id="model-secin" name="model" defaultValue="" className={selectClass}>
-                <option value="" disabled>
-                  Seçiniz
-                </option>
-                {vehicleModels.map((model) => (
+              <select
+                id="model-secin"
+                key={brand}
+                disabled={!brand}
+                name="model"
+                defaultValue=""
+                className={selectClass}
+              >
+                <option value="">Seçiniz</option>
+                {modelsFor(brand).map((model) => (
                   <option key={model}>{model}</option>
                 ))}
               </select>
@@ -98,9 +101,7 @@ export function VehicleFinder() {
 
             <Field id="model-yili" label="Model Yılı">
               <select id="model-yili" name="yil" defaultValue="" className={selectClass}>
-                <option value="" disabled>
-                  Seçiniz
-                </option>
+                <option value="">Seçiniz</option>
                 {vehicleYears.map((year) => (
                   <option key={year}>{year}</option>
                 ))}
@@ -117,6 +118,7 @@ export function VehicleFinder() {
               <input
                 id="parca-arama"
                 name="parca"
+                maxLength={120}
                 type="search"
                 placeholder="Örn: 0 986 494 204"
                 className="mt-1 w-full bg-transparent text-[15px] font-medium text-carbon placeholder:text-metallic focus:outline-none"

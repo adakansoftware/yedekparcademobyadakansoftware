@@ -1,3 +1,5 @@
+import { metadataFor, Schema } from '@/lib/seo'
+import { productLink } from '@/lib/search'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -5,13 +7,7 @@ import { CarFront, Check, ChevronRight, Phone } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
 import { ProductCard } from '@/components/product-card'
 import { ProductGallery } from '@/components/product-gallery'
-import {
-  getCategory,
-  getProduct,
-  products,
-  site,
-  whatsappLink,
-} from '@/lib/data'
+import { getCategory, getProduct, products, site } from '@/lib/data'
 import { btnOutlineDark, btnRed } from '@/lib/styles'
 
 type PageProps = { params: Promise<{ slug: string }> }
@@ -26,10 +22,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!product) return { title: 'Ürün Bulunamadı' }
 
-  return {
-    title: product.name,
-    description: `${product.name} — OEM ${product.oem[0]}. ${product.summary}`,
-  }
+  return metadataFor(
+    '/urunler/' + product.slug,
+    product.seo?.title || product.name,
+    product.seo?.description || product.name + ' — OEM ' + product.oem[0] + '. ' + product.summary,
+    product.image,
+  )
 }
 
 export default async function ProductDetailPage({ params }: PageProps) {
@@ -39,26 +37,27 @@ export default async function ProductDetailPage({ params }: PageProps) {
   if (!product) notFound()
 
   const category = getCategory(product.category)
-  const inquiry = whatsappLink(
-    `Merhaba, ${product.name} (OEM: ${product.oem[0]}) hakkında fiyat ve uyumluluk bilgisi almak istiyorum. Aracım: `,
-  )
+  const inquiry = productLink(product)
 
-  const related = [
-    ...products.filter(
-      (item) =>
-        item.slug !== product.slug &&
-        (item.category === product.category || item.brand === product.brand),
-    ),
-    ...products.filter(
-      (item) =>
-        item.slug !== product.slug &&
-        item.category !== product.category &&
-        item.brand !== product.brand,
-    ),
-  ].slice(0, 3)
+  const related = product.related
+    ? products.filter((p) => p.id !== product.id && product.related?.includes(p.id)).slice(0, 3)
+    : [
+        ...products.filter(
+          (item) =>
+            item.slug !== product.slug &&
+            (item.category === product.category || item.brand === product.brand),
+        ),
+        ...products.filter(
+          (item) =>
+            item.slug !== product.slug &&
+            item.category !== product.category &&
+            item.brand !== product.brand,
+        ),
+      ].slice(0, 3)
 
   return (
     <>
+      <Schema path={'/urunler/' + slug} label={product.name} product={product} />
       <nav aria-label="Sayfa yolu" className="border-b border-line bg-industrial">
         <div className="wrap flex items-center gap-1.5 overflow-hidden py-3.5 text-[12px] text-muted-foreground">
           <Link href="/" className="shrink-0 transition-colors hover:text-carbon">
@@ -196,7 +195,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section aria-labelledby="benzer-urunler-baslik" className="border-t border-line bg-industrial pb-16 lg:pb-24">
+      <section
+        aria-labelledby="benzer-urunler-baslik"
+        className="border-t border-line bg-industrial pb-16 lg:pb-24"
+      >
         <div className="wrap pt-12">
           <div className="flex items-end justify-between gap-6">
             <div>

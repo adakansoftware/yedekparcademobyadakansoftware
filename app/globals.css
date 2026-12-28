@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+
 
 @custom-variant dark (&:is(.dark *));
 
@@ -275,6 +275,18 @@
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+  }
+}
+
+html {scroll-padding-block: 90px calc(64px + env(safe-area-inset-bottom))}
+label:has(input.sr-only:focus-visible), input:not(.sr-only):focus-visible, select:focus-visible, textarea:focus-visible {outline:2px solid var(--racing);outline-offset:2px}
+@media(max-width:767px){html{scroll-padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    .safe-bar { padding-bottom: env(safe-area-inset-bottom); }
+    .safe-action { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+    .safe-spacer { height: calc(3.5rem + env(safe-area-inset-bottom)); }
   }
 }

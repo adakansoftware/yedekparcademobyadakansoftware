@@ -1,20 +1,19 @@
 /** @type {import('next').NextConfig} */
-const cspReportOnly = [
+const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
+  "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join('; ')
 
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  devIndicators: false,
   images: {
     unoptimized: true,
   },
@@ -27,7 +26,13 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
+          {
+            key:
+              process.env.NODE_ENV === 'production'
+                ? 'Content-Security-Policy'
+                : 'Content-Security-Policy-Report-Only',
+            value: csp,
+          },
         ],
       },
     ]

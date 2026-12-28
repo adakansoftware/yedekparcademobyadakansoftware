@@ -1,4 +1,6 @@
-import type { Metadata } from 'next'
+import { connection } from 'next/server'
+import { mailSettings } from '@/lib/mail'
+import { metadataFor, Schema } from '@/lib/seo'
 import { ContactDetails } from '@/components/contact-details'
 import { ContactForm } from '@/components/contact-form'
 import { InstagramIcon, WhatsAppIcon } from '@/components/icons'
@@ -8,15 +10,17 @@ import { Reveal } from '@/components/reveal'
 import { site, whatsappLink } from '@/lib/data'
 import { btnOutlineDark } from '@/lib/styles'
 
-export const metadata: Metadata = {
-  title: 'İletişim',
-  description:
-    'Adakan Yedek Parça iletişim bilgileri: adres, telefon, e-posta, çalışma saatleri ve yol tarifi.',
-}
+export const metadata = metadataFor(
+  '/iletisim',
+  'İletişim',
+  'Adakan Yedek Parça iletişim bilgileri: adres, telefon, e-posta, çalışma saatleri ve yol tarifi.',
+)
 
-export default function IletisimPage() {
+export default async function IletisimPage() {
+  await connection()
   return (
     <>
+      <Schema path="/iletisim" label="İletişim" />
       <PageHero
         crumb="İletişim"
         eyebrow="İLETİŞİM"
@@ -38,10 +42,7 @@ export default function IletisimPage() {
               hazırlayabilirsiniz.
             </p>
 
-            <ContactDetails
-              className="mt-7"
-              showDirections={true}
-            >
+            <ContactDetails className="mt-7" showDirections={true}>
               <a
                 href={whatsappLink()}
                 target="_blank"
@@ -93,7 +94,7 @@ export default function IletisimPage() {
                 Aracınızın marka, model ve yıl bilgisini; biliyorsanız OEM kodunu ekleyin. Talebiniz
                 için size en uygun iletişim kanalından dönüş yapalım.
               </p>
-              <ContactForm />
+              <ContactForm enabled={Boolean(mailSettings())} />
             </div>
           </Reveal>
         </div>

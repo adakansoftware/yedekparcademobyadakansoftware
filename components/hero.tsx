@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useRef, useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -42,6 +42,12 @@ const slides = [
 const SLIDE_DURATION = 7000
 
 export function Hero() {
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 1500)
+    return () => clearTimeout(id)
+  }, [])
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -57,9 +63,20 @@ export function Hero() {
 
   useEffect(() => {
     if (paused) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(next, SLIDE_DURATION)
-    return () => window.clearInterval(timer)
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer: number | undefined
+    const sync = () => {
+      window.clearInterval(timer)
+      if (!motion.matches && !document.hidden) timer = window.setInterval(next, SLIDE_DURATION)
+    }
+    sync()
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.clearInterval(timer)
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
   }, [next, paused])
 
   const slide = slides[active]
@@ -69,6 +86,19 @@ export function Hero() {
       aria-roledescription="carousel"
       aria-label="Adakan Yedek Parça öne çıkan başlıkları"
       className="relative isolate overflow-hidden bg-carbon text-industrial"
+      onTouchStart={(e) => {
+        const t = e.touches[0]
+        start.current = { x: t.clientX, y: t.clientY }
+      }}
+      onTouchEnd={(e) => {
+        const t = e.changedTouches[0],
+          point = start.current
+        start.current = null
+        if (!point) return
+        const dx = t.clientX - point.x
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - point.y))
+          goTo(active + (dx < 0 ? 1 : -1))
+      }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -85,14 +115,17 @@ export function Hero() {
               index === active ? 'opacity-100' : 'opacity-0',
             )}
           >
-            <Image
-              src={item.image}
-              alt={index === active ? item.imageAlt : ''}
-              fill
-              priority={index === 0}
-              sizes="100vw"
-              className="object-cover object-[74%_center] lg:object-center"
-            />
+            {(ready || index === 0 || index === active) && (
+              <Image
+                src={item.image}
+                alt={index === active ? item.imageAlt : ''}
+                fill
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
+                sizes="100vw"
+                className="object-cover object-[74%_center] lg:object-center"
+              />
+            )}
           </div>
         ))}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,18,20,0.5)_0%,rgba(17,18,20,0.2)_32%,rgba(17,18,20,0.92)_100%)] lg:bg-[linear-gradient(90deg,#111214_0%,rgba(17,18,20,0.95)_24%,rgba(17,18,20,0.62)_46%,rgba(17,18,20,0.06)_70%)]" />
@@ -111,10 +144,7 @@ export function Hero() {
         {Array.from({ length: 15 }).map((_, index) => (
           <span
             key={index}
-            className={cn(
-              'block h-px bg-white/25',
-              index === 7 ? 'w-4 bg-racing' : 'w-2',
-            )}
+            className={cn('block h-px bg-white/25', index === 7 ? 'w-4 bg-racing' : 'w-2')}
           />
         ))}
       </div>
@@ -172,8 +202,12 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-[120px] z-10 lg:bottom-[136px]">
         <div className="wrap flex items-center gap-5">
           <p className="flex items-baseline gap-1.5 font-display font-bold leading-none">
-            <span className="text-[28px] text-industrial">{String(active + 1).padStart(2, '0')}</span>
-            <span className="text-[14px] text-metallic">/ {String(slides.length).padStart(2, '0')}</span>
+            <span className="text-[28px] text-industrial">
+              {String(active + 1).padStart(2, '0')}
+            </span>
+            <span className="text-[14px] text-metallic">
+              / {String(slides.length).padStart(2, '0')}
+            </span>
           </p>
 
           <div className="flex items-center gap-1.5">

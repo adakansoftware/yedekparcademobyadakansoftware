@@ -1,15 +1,16 @@
-import type { Metadata } from 'next'
+import { site } from '@/lib/site'
+import { metadataFor, Schema } from '@/lib/seo'
 import Image from 'next/image'
 import { PageHero } from '@/components/page-hero'
 import { Reveal } from '@/components/reveal'
 import { WhatsAppCta } from '@/components/whatsapp-cta'
 import { WhyUs } from '@/components/why-us'
 
-export const metadata: Metadata = {
-  title: 'Hakkımızda',
-  description:
-    'Adakan Yedek Parça olarak otomotiv sektöründe doğru parçayı doğru araçla buluşturuyoruz. Geniş ürün çeşitliliğimiz ve çözüm odaklı yaklaşımımızla bireysel müşterilerimize ve ustalarımıza destek oluyoruz.',
-}
+export const metadata = metadataFor(
+  '/hakkimizda',
+  'Hakkımızda',
+  'Adakan Yedek Parça olarak otomotiv sektöründe doğru parçayı doğru araçla buluşturuyoruz. Geniş ürün çeşitliliğimiz ve çözüm odaklı yaklaşımımızla bireysel müşterilerimize ve ustalarımıza destek oluyoruz.',
+)
 
 const principles = [
   {
@@ -37,6 +38,7 @@ const principles = [
 export default function HakkimizdaPage() {
   return (
     <>
+      <Schema path="/hakkimizda" label="Hakkımızda" />
       <PageHero
         crumb="Hakkımızda"
         eyebrow="KURUMSAL"
@@ -51,7 +53,7 @@ export default function HakkimizdaPage() {
       />
 
       <section aria-labelledby="biz-kimiz-baslik" className="bg-industrial py-16 lg:py-24">
-        <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
+        <div className="wrap grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
           <Reveal>
             <p className="flex items-center gap-3">
               <span className="h-[2px] w-8 bg-racing" aria-hidden="true" />
@@ -61,7 +63,7 @@ export default function HakkimizdaPage() {
             </p>
             <h2
               id="biz-kimiz-baslik"
-              className="mt-4 max-w-lg text-balance font-display text-[38px] font-extrabold uppercase leading-[0.92] tracking-[-0.005em] text-carbon sm:text-5xl"
+              className="mt-4 max-w-lg [overflow-wrap:anywhere] text-balance font-display text-[38px] font-extrabold uppercase leading-[0.92] tracking-[-0.005em] text-carbon sm:text-5xl"
             >
               DOĞRU PARÇAYI DOĞRU ARAÇLA BULUŞTURUYORUZ.
             </h2>
@@ -100,7 +102,7 @@ export default function HakkimizdaPage() {
               />
               <div className="absolute bottom-5 left-5 flex items-center gap-3 bg-carbon/90 px-4 py-2.5 text-[10.5px] uppercase tracking-[0.2em] text-industrial backdrop-blur-sm">
                 <span className="h-[2px] w-5 bg-racing" aria-hidden="true" />
-                Adakan Depo — Organize Sanayi Bölgesi
+                {'Adakan Depo — ' + site.location}
               </div>
             </div>
           </Reveal>
@@ -136,9 +138,13 @@ export default function HakkimizdaPage() {
                   <h3 className="font-display text-[26px] font-bold uppercase leading-none tracking-[0.01em] text-carbon">
                     {item.title}
                   </h3>
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-racing">{item.no}</span>
+                  <span className="font-mono text-[11px] tracking-[0.2em] text-racing">
+                    {item.no}
+                  </span>
                 </div>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{item.text}</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
+                  {item.text}
+                </p>
               </Reveal>
             ))}
           </div>

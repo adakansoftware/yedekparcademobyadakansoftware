@@ -32,18 +32,33 @@ export function SiteHeader() {
   }, [])
 
   useEffect(() => {
-    setOpen(false)
-  }, [pathname])
-
-  useEffect(() => {
     if (!open) return
+    const trigger = document.querySelector<HTMLElement>('[aria-controls="mobil-menu"]')
+    const dialog = document.querySelector<HTMLElement>('#mobil-menu [role="dialog"]')
+    dialog?.querySelector('button')?.focus({ preventScroll: true })
+    const media = window.matchMedia('(min-width:1024px)')
+    const close = () => setOpen(false)
+    media.addEventListener('change', close)
+    window.addEventListener('popstate', close)
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && dialog) {
+        const controls = dialog.querySelectorAll<HTMLElement>('button,a[href]')
+        const first = controls[0],
+          last = controls[controls.length - 1]
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault()
+          ;(event.shiftKey ? last : first).focus()
+        }
+      }
       if (event.key === 'Escape') setOpen(false)
     }
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     return () => {
+      media.removeEventListener('change', close)
+      window.removeEventListener('popstate', close)
+      trigger?.focus({ preventScroll: true })
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKey)
     }
@@ -65,12 +80,12 @@ export function SiteHeader() {
           <div className="flex items-center gap-6">
             <span className="inline-flex items-center gap-2">
               <MapPin className="size-3.5 text-racing-bright" aria-hidden="true" />
-              Organize Sanayi Bölgesi
+              {site.location}
             </span>
             <span className="h-3.5 w-px bg-white/10" aria-hidden="true" />
             <span className="inline-flex items-center gap-2">
               <Clock className="size-3.5 text-racing-bright" aria-hidden="true" />
-              Pzt – Cmt: 08.00 – 19.00
+              {site.hours}
             </span>
           </div>
           <div className="flex items-center gap-5">
@@ -105,7 +120,7 @@ export function SiteHeader() {
         )}
       >
         <div className="wrap flex h-[68px] items-center justify-between gap-4 lg:h-[78px]">
-          <Link href="/" aria-label="Adakan Yedek Parça ana sayfa" className="shrink-0">
+          <Link href="/" title={site.name + ' ana sayfa'} className="shrink-0">
             <BrandLogo size="sm" className="sm:hidden" />
             <BrandLogo size="md" className="hidden sm:inline-flex" />
           </Link>
@@ -113,9 +128,34 @@ export function SiteHeader() {
           <nav aria-label="Ana menü" className="hidden items-center gap-1 lg:flex">
             {mainNav.map((item) =>
               item.href === '/urun-gruplari' ? (
-                <div key={item.href} className="group relative">
+                <div
+                  key={item.href}
+                  className="group relative"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.currentTarget.querySelector('a')?.focus()
+                      e.currentTarget.dataset.closed = 'yes'
+                    }
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                      e.preventDefault()
+                      delete e.currentTarget.dataset.closed
+                      const links = Array.from(e.currentTarget.querySelectorAll('a'))
+                      const index = links.findIndex((link) => link === document.activeElement)
+                      const offset = e.key === 'ArrowDown' ? 1 : -1
+                      links[(index + offset + links.length) % links.length]?.focus()
+                    }
+                  }}
+                  onMouseEnter={(e) => {
+                    delete e.currentTarget.dataset.closed
+                  }}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget))
+                      delete e.currentTarget.dataset.closed
+                  }}
+                >
                   <Link
                     href={item.href}
+                    aria-current={pathname === item.href ? 'page' : undefined}
                     aria-haspopup="true"
                     className={cn(
                       'relative inline-flex items-center gap-1.5 px-4 py-2 font-display text-[15px] font-semibold uppercase tracking-[0.09em] transition-colors',
@@ -132,15 +172,13 @@ export function SiteHeader() {
                     <span
                       className={cn(
                         'absolute inset-x-4 -bottom-0.5 h-[2px] origin-left bg-racing transition-transform duration-300',
-                        isActive(item.href)
-                          ? 'scale-x-100'
-                          : 'scale-x-0 group-hover:scale-x-100',
+                        isActive(item.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                       )}
                       aria-hidden="true"
                     />
                   </Link>
 
-                  <div className="invisible absolute left-0 top-full w-[560px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <div className="group-data-[closed=yes]:hidden invisible absolute left-0 top-full w-[560px] translate-y-2 pt-3 opacity-0 transition-[opacity,translate] duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                     <div className="border border-white/10 bg-carbon p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)]">
                       <div className="grid grid-cols-2">
                         {categories.map((category) => (
@@ -174,6 +212,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={pathname === item.href ? 'page' : undefined}
                   className={cn(
                     'relative px-4 py-2 font-display text-[15px] font-semibold uppercase tracking-[0.09em] transition-colors',
                     isActive(item.href)
@@ -196,7 +235,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              href="/urunler"
+              href="/#parca-arama"
               aria-label="Ürünlerde ara"
               title="Ürün ara"
               className="hidden size-11 items-center justify-center border border-white/15 text-industrial/80 transition-colors hover:border-white/40 hover:text-industrial sm:inline-flex"
@@ -236,6 +275,7 @@ export function SiteHeader() {
         <div id="mobil-menu" className="fixed inset-0 z-[70] lg:hidden">
           <button
             type="button"
+            tabIndex={-1}
             aria-label="Menüyü kapat"
             onClick={() => setOpen(false)}
             className="absolute inset-0 animate-in bg-carbon/75 backdrop-blur-sm fade-in-0"
@@ -247,7 +287,14 @@ export function SiteHeader() {
             className="absolute right-0 top-0 flex h-full w-[90%] max-w-sm animate-in flex-col border-l border-white/10 bg-carbon text-industrial slide-in-from-right-4 duration-300"
           >
             <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/10 px-5">
-              <BrandLogo size="sm" />
+              <Link
+                className="inline-flex"
+                href="/"
+                onClick={() => setOpen(false)}
+                title={site.name + ' ana sayfa'}
+              >
+                <BrandLogo size="sm" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -258,15 +305,24 @@ export function SiteHeader() {
               </button>
             </div>
 
-            <nav aria-label="Mobil menü" className="flex-1 overflow-y-auto px-5 py-4">
+            <nav
+              onClick={(e) => {
+                if (e.target instanceof Element && e.target.closest('a')) setOpen(false)
+              }}
+              aria-label="Mobil menü"
+              className="flex-1 overflow-y-auto px-5 py-4"
+            >
               <ul>
                 {mainNav.map((item, index) => (
                   <li key={item.href} className="border-b border-white/[0.08]">
                     <Link
                       href={item.href}
+                      aria-current={pathname === item.href ? 'page' : undefined}
                       className={cn(
                         'flex items-baseline gap-4 py-4 font-display text-[28px] font-bold uppercase leading-none tracking-[0.01em] transition-colors',
-                        isActive(item.href) ? 'text-racing-bright' : 'text-industrial hover:text-racing-bright',
+                        isActive(item.href)
+                          ? 'text-racing-bright'
+                          : 'text-industrial hover:text-racing-bright',
                       )}
                     >
                       <span className="font-mono text-[10px] font-normal tracking-[0.2em] text-metallic">

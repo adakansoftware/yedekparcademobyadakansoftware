@@ -1,0 +1,71 @@
+import { contact } from '@/lib/contact'
+import { deliver, mailSettings } from '@/lib/mail'
+import { site } from '@/lib/site'
+import { z } from 'zod'
+
+const buckets = new Map<string, { until: number; count: number }>()
+function limited(key: string) {
+  const now = Date.now()
+  for (const [k, v] of buckets) if (v.until <= now) buckets.delete(k)
+  const entry = buckets.get(key)
+  if (entry) return ++entry.count > 5
+  if (buckets.size >= 4096) return true
+  buckets.set(key, { until: now + 60000, count: 1 })
+  return false
+}
+const result = (state: string, status: number) =>
+  Response.json({ state }, { status, headers: { 'Cache-Control': 'no-store' } })
+export async function POST(req: Request) {
+  const origin = req.headers.get('origin')
+  if (
+    origin !== site.origin &&
+    !(
+      site.domain === 'localhost' &&
+      origin === 'http://' + req.headers.get('host') &&
+      /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+    )
+  )
+    return result('origin', 403)
+  if (req.headers.get('content-type')?.split(';')[0] !== 'application/json')
+    return result('format', 415)
+  if (
+    limited(
+      process.env.TRUST_CF_IP === 'true'
+        ? req.headers.get('cf-connecting-ip') || 'unknown'
+        : 'local',
+    )
+  )
+    return result('limit', 429)
+  const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
+  if (!key.success || !req.body) return result('invalid', 400)
+  const reader = req.body.getReader()
+  let length = 0,
+    body = ''
+  const decoder = new TextDecoder()
+  let raw: unknown
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      length += value.byteLength
+      if (length > 16384) {
+        await reader.cancel()
+        return result('large', 413)
+      }
+      body += decoder.decode(value, { stream: true })
+    }
+    raw = JSON.parse(body + decoder.decode())
+  } catch {
+    return result('invalid', 400)
+  }
+  const parsed = contact.safeParse(raw)
+  if (!parsed.success) return result('invalid', 422)
+  const config = mailSettings()
+  if (!config) return result('demo', 503)
+  try {
+    const state = await deliver(parsed.data, key.data, config)
+    return result(state, state === 'delivered' ? 200 : state === 'pending' ? 202 : 502)
+  } catch {
+    return result('failed', 502)
+  }
+}

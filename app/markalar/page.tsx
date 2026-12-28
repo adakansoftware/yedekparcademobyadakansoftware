@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { Metadata } from 'next'
+import { metadataFor, Schema } from '@/lib/seo'
 import Link from 'next/link'
 import { ArrowRight, Info } from 'lucide-react'
 import { PageHero } from '@/components/page-hero'
@@ -7,15 +7,16 @@ import { Reveal } from '@/components/reveal'
 import { WhatsAppCta } from '@/components/whatsapp-cta'
 import { brands } from '@/lib/data'
 
-export const metadata: Metadata = {
-  title: 'Markalar',
-  description:
-    'Bosch, Brembo, Mann-Filter, Mahle, SKF, NGK, Valeo ve Sachs ürünlerini Adakan Yedek Parça kataloğunda inceleyin.',
-}
+export const metadata = metadataFor(
+  '/markalar',
+  'Markalar',
+  'Bosch, Brembo, Mann-Filter, Mahle, SKF, NGK, Valeo ve Sachs ürünlerini Adakan Yedek Parça kataloğunda inceleyin.',
+)
 
 export default function MarkalarPage() {
   return (
     <>
+      <Schema path="/markalar" label="Markalar" />
       <PageHero
         crumb="Markalar"
         eyebrow="MARKALAR"
@@ -66,11 +67,15 @@ export default function MarkalarPage() {
           </div>
 
           <div className="mt-8 flex gap-3 border border-line bg-card p-5">
-            <Info className="mt-0.5 size-[18px] shrink-0 text-racing" strokeWidth={1.7} aria-hidden="true" />
+            <Info
+              className="mt-0.5 size-[18px] shrink-0 text-racing"
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
             <p className="text-[12.5px] leading-relaxed text-muted-foreground">
               Bu sayfadaki marka adları ve logolar bilgilendirme amacıyla kullanılmıştır. Adakan
-              Yedek Parça&apos;nın ilgili markalarla resmi distribütörlük, yetkili satıcılık veya
-              iş ortaklığı ilişkisi bulunduğu iddia edilmez.
+              Yedek Parça&apos;nın ilgili markalarla resmi distribütörlük, yetkili satıcılık veya iş
+              ortaklığı ilişkisi bulunduğu iddia edilmez.
             </p>
           </div>
         </div>

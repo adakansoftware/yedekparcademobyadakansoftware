@@ -43,7 +43,7 @@ const rows: Row[] = [
       <>
         {site.hours}
         <span className="mt-1 block text-[12.5px] font-normal text-muted-foreground">
-          Pazar günü kapalıyız.
+          {site.closed}
         </span>
       </>
     ),
@@ -61,34 +61,36 @@ export function ContactDetails({
 }) {
   return (
     <div className={cn(className)}>
-      <dl>
+      <div>
         {rows.map((row) => {
           const Icon = row.icon
           return (
-            <div
-              key={row.label}
-              className="flex gap-4 border-b border-line py-4 first:border-t"
-            >
+            <div key={row.label} className="flex gap-4 border-b border-line py-4 first:border-t">
               <span className="flex size-11 shrink-0 items-center justify-center border border-line bg-card text-racing">
                 <Icon className="size-[18px]" strokeWidth={1.6} aria-hidden="true" />
               </span>
-              <div className="min-w-0 pt-0.5">
+              <dl className="min-w-0 pt-0.5">
                 <dt className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   {row.label}
                 </dt>
                 <dd className="mt-1 text-[15px] font-medium leading-snug text-carbon">
                   {row.value}
                 </dd>
-              </div>
+              </dl>
             </div>
           )
         })}
-      </dl>
+      </div>
 
       {showDirections || children ? (
         <div className="mt-7 flex flex-wrap items-center gap-3">
           {showDirections ? (
-            <a href={site.directionsHref} target="_blank" rel="noopener noreferrer" className={btnDark}>
+            <a
+              href={site.directionsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={btnDark}
+            >
               Yol Tarifi Al
               <Navigation className="size-[17px]" aria-hidden="true" />
             </a>

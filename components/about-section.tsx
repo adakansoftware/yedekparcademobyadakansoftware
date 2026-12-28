@@ -1,3 +1,4 @@
+import { site } from '@/lib/site'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -17,7 +18,7 @@ export function AboutSection() {
           />
           <div className="absolute bottom-5 left-5 flex items-center gap-3 bg-carbon/90 px-4 py-2.5 text-[10.5px] uppercase tracking-[0.2em] text-industrial backdrop-blur-sm sm:bottom-7 sm:left-7">
             <span className="h-[2px] w-5 bg-racing" aria-hidden="true" />
-            Adakan Depo — Organize Sanayi Bölgesi
+            {'Adakan Depo — ' + site.location}
           </div>
         </Reveal>
 

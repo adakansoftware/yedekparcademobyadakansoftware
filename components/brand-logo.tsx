@@ -9,7 +9,12 @@ type BrandLogoProps = {
 const sizes = {
   sm: { word: 'text-[26px]', sub: 'text-[8.5px]', gap: 'gap-[5px]', rule: 'h-[22px]' },
   md: { word: 'text-[34px]', sub: 'text-[10px]', gap: 'gap-[6px]', rule: 'h-[28px]' },
-  lg: { word: 'text-[46px] sm:text-[58px]', sub: 'text-[11px] sm:text-[13px]', gap: 'gap-2', rule: 'h-[38px] sm:h-[48px]' },
+  lg: {
+    word: 'text-[46px] sm:text-[58px]',
+    sub: 'text-[11px] sm:text-[13px]',
+    gap: 'gap-2',
+    rule: 'h-[38px] sm:h-[48px]',
+  },
 }
 
 export function BrandLogo({ variant = 'light', className, size = 'md' }: BrandLogoProps) {
@@ -17,10 +22,7 @@ export function BrandLogo({ variant = 'light', className, size = 'md' }: BrandLo
   const isLight = variant === 'light'
 
   return (
-    <span
-      className={cn('inline-flex select-none flex-col leading-none', s.gap, className)}
-      aria-label="Adakan Yedek Parça"
-    >
+    <span className={cn('inline-flex select-none flex-col leading-none', s.gap, className)}>
       <span className="flex items-center gap-2">
         <span className={cn('flex flex-col justify-between', s.rule)} aria-hidden="true">
           <span className="block h-[3px] w-[7px] bg-racing" />
@@ -33,7 +35,6 @@ export function BrandLogo({ variant = 'light', className, size = 'md' }: BrandLo
             s.word,
             isLight ? 'text-industrial' : 'text-carbon',
           )}
-          aria-hidden="true"
         >
           Adakan
         </span>
@@ -44,7 +45,6 @@ export function BrandLogo({ variant = 'light', className, size = 'md' }: BrandLo
           s.sub,
           isLight ? 'text-metallic' : 'text-muted-foreground',
         )}
-        aria-hidden="true"
       >
         <span className="tracking-[0.42em]">Yedek Parça</span>
       </span>

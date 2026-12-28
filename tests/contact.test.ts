@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { POST } from '../app/api/contact/route'
+import { site } from '../lib/site'
+
+const body = {
+  ad: 'Test ad',
+  telefon: '05320000000',
+  eposta: '',
+  website: '',
+  konu: '',
+  mesaj: 'Deneme',
+}
+const send = (data: unknown, origin = site.origin) =>
+  POST(
+    new Request(site.origin + '/api/contact', {
+      method: 'POST',
+      headers: {
+        origin,
+        'content-type': 'application/json',
+        'idempotency-key': crypto.randomUUID(),
+        'cf-connecting-ip': crypto.randomUUID(),
+      },
+      body: JSON.stringify(data),
+    }),
+  )
+test('Teslimat ve koruma mekanizmaları', async (t) => {
+  process.env.TRUST_CF_IP = 'true'
+  delete process.env.RESEND_API_KEY
+  const transport = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('offline')
+  })
+  assert.equal((await send(body, 'https://example.invalid')).status, 403)
+  assert.equal((await send({ ...body, website: 'trap' })).status, 422)
+  assert.equal((await send({ ...body, mesaj: 'a'.repeat(17000) })).status, 413)
+  assert.equal((await send(body)).status, 503)
+  assert.equal(transport.mock.callCount(), 0)
+  Object.assign(process.env, {
+    RESEND_API_KEY: 'mock-only-key',
+    CONTACT_FROM: 'from@example.org',
+    CONTACT_TO: 'to@example.org',
+  })
+  assert.equal((await send(body)).status, 502)
+  transport.mock.mockImplementation(async () => new Response(null, { status: 401 }))
+  assert.equal((await send(body)).status, 502)
+  let event = 'queued'
+  transport.mock.mockImplementation(async () =>
+    Response.json({ id: crypto.randomUUID(), last_event: event }),
+  )
+  assert.equal((await send(body)).status, 202)
+  event = 'delivered'
+  assert.equal((await send(body)).status, 200)
+  event = 'bounced'
+  assert.equal((await send(body)).status, 502)
+  process.env.TRUST_CF_IP = 'false'
+  for (let i = 0; i < 5; i++) assert.equal((await send({})).status, 422)
+  assert.equal((await send({})).status, 429)
+})

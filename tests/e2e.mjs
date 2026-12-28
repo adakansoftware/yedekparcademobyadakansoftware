@@ -1,0 +1,161 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import axe from 'axe-core'
+import fs from 'node:fs'
+const url = 'http://127.0.0.1:3141'
+const routes = [
+  '',
+  'hakkimizda',
+  'iletisim',
+  'gizlilik',
+  'markalar',
+  'urun-gruplari',
+  'urunler',
+  ...Array.from(
+    fs
+      .readFileSync('lib/data.ts', 'utf8')
+      .split('export type Product')[1]
+      .matchAll(/slug: '([^']+)'/g),
+    (m) => 'urunler/' + m[1],
+  ),
+]
+const browser = await chromium.launch({ channel: 'chrome' })
+const errors = [],
+  links = new Set(),
+  issues = {}
+try {
+  const p = await browser.newPage({ reducedMotion: 'reduce' })
+  p.setDefaultTimeout(6000)
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push(m.text())
+  })
+  const visit = async (path) => {
+    const res = await p.goto(url + '/' + path)
+    assert.equal(res.status(), 200, path)
+  }
+  for (const path of routes) {
+    await visit(path)
+    assert.equal(await p.locator('h1').count(), 1, path)
+    assert.equal(await p.locator('link[rel=canonical]').count(), 1, path)
+    for (const href of await p
+      .locator('a')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))) {
+      assert.ok(href && href !== '#')
+      if (href.startsWith('/')) links.add(href)
+      else assert.match(href, /^(https:\/\/|mailto:|tel:\+|#)/)
+    }
+    await p.addScriptTag({ content: axe.source })
+    const violations = await p.evaluate(async () =>
+      (
+        await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })
+      ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    )
+    if (violations.length) issues[path] = violations
+    for (const width of [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920, 844]) {
+      await p.setViewportSize({ width, height: width === 844 ? 390 : 900 })
+      const overflow = await p.evaluate(async () => {
+        await document.fonts.ready
+        return document.documentElement.scrollWidth - innerWidth
+      })
+      if (overflow) errors.push([path, width, overflow])
+    }
+  }
+  fs.mkdirSync('.qa', { recursive: true })
+  fs.writeFileSync('.qa/axe.json', JSON.stringify(issues, null, 2))
+  console.log(
+    'axe',
+    Array.from(
+      new Set(
+        Object.values(issues)
+          .flat()
+          .map((v) => v[0]),
+      ),
+    ),
+    errors.slice(0, 5),
+  )
+  for (const path of [...links, '/sitemap.xml', '/robots.txt', '/manifest.webmanifest'])
+    assert.equal((await p.request.get(url + path)).status(), 200, path)
+  assert.equal((await p.request.get(url + '/urunler/yok')).status(), 404)
+  console.log(routes.length, 'pages', links.size, 'links')
+  await p.setViewportSize({ width: 390, height: 844 })
+  await visit('')
+  await p.getByLabel('Menüyü aç').click()
+  await p.getByRole('dialog').waitFor()
+  await p.keyboard.press('Escape')
+  await p.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.ok(await p.getByLabel('Menüyü aç').evaluate((el) => el === document.activeElement))
+  const hero = p.locator('[aria-roledescription="carousel"]')
+  await hero.evaluate((target) => {
+    const touch = (clientX) => new Touch({ identifier: 1, target, clientX, clientY: 300 })
+    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(280)] }))
+    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [touch(40)] }))
+  })
+  await p.locator('button[aria-label="2. slayta git"][aria-current=true]').waitFor()
+  await p.getByLabel('Önceki slayt').click()
+  await p.locator('button[aria-label="1. slayta git"][aria-current=true]').waitFor()
+  await p.locator('#marka-secin').selectOption('Volkswagen')
+  await p.locator('#model-secin').selectOption('Golf VII')
+  await p.locator('#model-yili').selectOption('2016')
+  await p.locator('#parca-arama').fill('fren balatasi')
+  await p.locator('form button').click()
+  await p.waitForURL('**/urunler?**')
+  await p.waitForFunction(() => document.querySelectorAll('article').length === 1)
+  await p.getByText('Aramayı temizle').click()
+  await p.waitForURL('**/urunler')
+  await p.goBack()
+  await p.waitForURL('**/urunler?**')
+  await p.goForward()
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await p.locator('aside label').first().click()
+  await p.waitForURL('**/urunler?kategori=*')
+  await p.locator('aside button').click()
+  await p.locator('#siralama').selectOption('brand')
+  await p.getByLabel('2. sayfa', { exact: true }).click()
+  await p.waitForURL(/sayfa=2/)
+  await visit('urunler/brembo-fren-diski')
+  await p.locator('main button').nth(1).click()
+  assert.equal(await p.locator('main button').nth(1).getAttribute('aria-current'), 'true')
+  const message = await p.locator('main a[href^="https://wa.me"]').first().getAttribute('href')
+  assert.ok(new URL(message).searchParams.get('text').includes('brembo-fren-diski'))
+  const dropdown = p.locator('nav [aria-haspopup]').first()
+  await dropdown.focus()
+  await p.keyboard.press('ArrowDown')
+  await p.waitForFunction(() => document.activeElement.getAttribute('href')?.includes('kategori='))
+  await p.keyboard.press('Escape')
+  await p.locator('nav [aria-haspopup] + div').waitFor({ state: 'hidden' })
+  assert.ok(await dropdown.evaluate((el) => el === document.activeElement))
+  await visit('urunler?kategori=yok')
+  await p.getByText('Sonuç bulunamadı').waitFor()
+  await visit('iletisim')
+  await p.locator('form button').click()
+  await p.getByRole('alert').filter({ hasText: 'Adınızı' }).waitFor()
+  await p.locator('#ad-soyad').fill('Test Test')
+  await p.locator('#telefon').fill('123')
+  await p.locator('form button').click()
+  await p.getByRole('alert').filter({ hasText: 'telefon numarası' }).waitFor()
+  await p.locator('#telefon').fill('05320000000')
+  await p.locator('#eposta').fill('yanlis')
+  await p.locator('form button').click()
+  await p.getByRole('alert').filter({ hasText: 'e-posta adresi' }).waitFor()
+  await p.locator('#eposta').fill('')
+  await p.locator('form button').click()
+  await p.getByRole('alert').filter({ hasText: 'En az 5' }).waitFor()
+  await p.locator('#mesaj').fill('Test mesajı')
+  assert.ok(await p.getByText('Mesajı Hazırla').isVisible())
+  await p.locator('form button').click()
+  await p.getByText('Mesajınız gönderilmedi').waitFor()
+  const endpoint = url + '/api/contact'
+  const headers = { origin: url, 'idempotency-key': crypto.randomUUID() }
+  const invalid = await p.request.post(endpoint, { headers, data: { website: 'bot' } })
+  assert.equal(invalid.status(), 422)
+  const rejected = await p.request.post(endpoint, {
+    headers: { ...headers, origin: 'https://invalid.example' },
+    data: {},
+  })
+  assert.equal(rejected.status(), 403)
+  assert.deepEqual(errors, [])
+  console.log('Journeys OK')
+} finally {
+  await browser.close()
+}

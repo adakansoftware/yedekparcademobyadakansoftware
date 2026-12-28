@@ -21,7 +21,9 @@ export function SiteFooter() {
       <div className="wrap relative z-10">
         <div className="grid gap-10 border-b border-white/10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="lg:col-span-4">
-            <BrandLogo size="md" />
+            <Link href="/" title={site.name + ' ana sayfa'}>
+              <BrandLogo size="md" />
+            </Link>
             <p className="mt-6 max-w-xs text-[14.5px] leading-relaxed text-metallic">
               Binek ve hafif ticari araçlar için doğru parçayı, güvenilir markalarla ve uzman
               desteğiyle buluşturuyoruz.
@@ -107,7 +109,10 @@ export function SiteFooter() {
               </li>
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-racing-bright" aria-hidden="true" />
-                <a href={site.phoneHref} className="text-industrial/80 transition-colors hover:text-industrial">
+                <a
+                  href={site.phoneHref}
+                  className="text-industrial/80 transition-colors hover:text-industrial"
+                >
                   {site.phoneDisplay}
                 </a>
               </li>
@@ -129,12 +134,12 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 py-6 text-[12.5px] text-metallic sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Adakan Yedek Parça. Tüm hakları saklıdır.</p>
+          <p>{'© 2026 ' + site.name + '. Tüm hakları saklıdır.'}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:pr-20">
-            <a href="#" className="transition-colors hover:text-industrial">
+            <a href="/gizlilik#kvkk" className="transition-colors hover:text-industrial">
               KVKK
             </a>
-            <a href="#" className="transition-colors hover:text-industrial">
+            <a href="/gizlilik" className="transition-colors hover:text-industrial">
               Gizlilik Politikası
             </a>
             <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />

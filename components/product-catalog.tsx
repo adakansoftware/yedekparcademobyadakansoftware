@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { searchProducts, vehicleLink } from '@/lib/search'
 import {
   ArrowUpDown,
   Check,
@@ -18,8 +19,6 @@ import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 6
 
-type SortKey = 'featured' | 'name' | 'brand'
-
 type FiltersProps = {
   selectedCategories: string[]
   selectedBrands: string[]
@@ -35,7 +34,8 @@ function Filters({
   onToggleBrand,
   onClear,
 }: FiltersProps) {
-  const hasActive = selectedCategories.length > 0 || selectedBrands.length > 0
+  const hasActive =
+    useSearchParams().size > 0 || selectedCategories.length > 0 || selectedBrands.length > 0
 
   return (
     <div>
@@ -132,65 +132,41 @@ function Filters({
   )
 }
 
-export function ProductCatalog({
-  initialCategory,
-  initialBrand,
-}: {
-  initialCategory?: string
-  initialBrand?: string
-}) {
-  const validCategory = categories.some((category) => category.slug === initialCategory)
-    ? initialCategory
-    : undefined
-  const validBrand = brands.some((brand) => brand.name === initialBrand)
-    ? initialBrand
-    : undefined
-
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    validCategory ? [validCategory] : [],
-  )
-  const [selectedBrands, setSelectedBrands] = useState<string[]>(
-    validBrand ? [validBrand] : [],
-  )
-  const [sort, setSort] = useState<SortKey>('featured')
-  const [page, setPage] = useState(1)
-
-  const toggleCategory = (slug: string) => {
-    setSelectedCategories((current) =>
-      current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
-    )
-    setPage(1)
+export function ProductCatalog() {
+  const params = new URLSearchParams(useSearchParams())
+  const selectedCategories = params.getAll('kategori')
+  const selectedBrands = params.getAll('marka')
+  const sort = ['name', 'brand'].find((v) => v === params.get('sira')) || 'featured'
+  const page = Math.max(1, Number.parseInt(params.get('sayfa') || '1', 10) || 1)
+  const query = ['arac', 'model', 'yil', 'parca']
+    .map((k) => params.get(k)?.slice(0, 120))
+    .filter(Boolean)
+    .join(' · ')
+  const inquiry = query ? vehicleLink(params) : whatsappLink()
+  function change(key: string, value: string, toggle = false) {
+    const next = new URLSearchParams(window.location.search)
+    next.delete('sayfa')
+    if (toggle && next.getAll(key).includes(value)) next.delete(key, value)
+    else if (toggle) next.append(key, value)
+    else if (value === 'featured' || (key === 'sayfa' && value === '1')) next.delete(key)
+    else next.set(key, value)
+    window.history.pushState(null, '', '/urunler' + (next.size ? '?' + next : ''))
   }
-
-  const toggleBrand = (name: string) => {
-    setSelectedBrands((current) =>
-      current.includes(name) ? current.filter((item) => item !== name) : [...current, name],
-    )
-    setPage(1)
+  const toggleCategory = (v: string) => change('kategori', v, true)
+  const toggleBrand = (v: string) => change('marka', v, true)
+  const clearFilters = () => window.history.pushState(null, '', '/urunler')
+  const setPage = (v: number) => {
+    change('sayfa', String(v))
+    document.getElementById('results')?.scrollIntoView()
   }
-
-  const clearFilters = () => {
-    setSelectedCategories([])
-    setSelectedBrands([])
-    setPage(1)
-  }
-
-  const filtered = useMemo(() => {
-    const list = allProducts.filter(
-      (product) =>
-        (selectedCategories.length === 0 || selectedCategories.includes(product.category)) &&
-        (selectedBrands.length === 0 || selectedBrands.includes(product.brand)),
-    )
-
-    return [...list].sort((a, b) => {
-      if (sort === 'name') return a.name.localeCompare(b.name, 'tr')
-      if (sort === 'brand') {
-        const byBrand = a.brand.localeCompare(b.brand, 'tr')
-        return byBrand !== 0 ? byBrand : a.name.localeCompare(b.name, 'tr')
-      }
-      return Number(Boolean(b.featured)) - Number(Boolean(a.featured))
-    })
-  }, [selectedCategories, selectedBrands, sort])
+  const filtered = searchProducts(params).sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name, 'tr')
+    if (sort === 'brand') {
+      const byBrand = a.brand.localeCompare(b.brand, 'tr')
+      return byBrand !== 0 ? byBrand : a.name.localeCompare(b.name, 'tr')
+    }
+    return Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+  })
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount)
@@ -220,7 +196,7 @@ export function ProductCatalog({
               Aracınızın bilgilerini paylaşın, doğru parçayı birlikte bulalım.
             </p>
             <a
-              href={whatsappLink()}
+              href={inquiry}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 bg-racing font-display text-[14px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#c41c21]"
@@ -261,9 +237,23 @@ export function ProductCatalog({
           </div>
         </details>
 
-        {/* Toolbar */}
+        {query && (
+          <p className="mb-4 break-words text-sm">
+            {query}{' '}
+            <button type="button" className="ml-2 underline" onClick={clearFilters}>
+              Aramayı temizle
+            </button>
+            {params.has('yil') && (
+              <span className="block">Yalnızca yıl aralığı belirtilen ürünler gösterilir.</span>
+            )}
+          </p>
+        )}
         <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-baseline gap-2 text-[13px] text-muted-foreground">
+          <p
+            id="results"
+            aria-live="polite"
+            className="flex items-baseline gap-2 text-[13px] text-muted-foreground"
+          >
             <span className="font-display text-[26px] font-bold leading-none text-carbon">
               {filtered.length}
             </span>
@@ -280,8 +270,7 @@ export function ProductCatalog({
                 id="siralama"
                 value={sort}
                 onChange={(event) => {
-                  setSort(event.target.value as SortKey)
-                  setPage(1)
+                  change('sira', event.target.value)
                 }}
                 className="h-10 w-full cursor-pointer appearance-none border border-line bg-card pl-3 pr-9 text-[13.5px] font-medium text-carbon focus:border-racing focus:outline-none"
               >
@@ -321,12 +310,7 @@ export function ProductCatalog({
               >
                 Filtreleri Temizle
               </button>
-              <a
-                href={whatsappLink()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={btnRed}
-              >
+              <a href={inquiry} target="_blank" rel="noopener noreferrer" className={btnRed}>
                 <WhatsAppIcon className="size-4" />
                 {"WhatsApp'tan Parça Sor"}
               </a>

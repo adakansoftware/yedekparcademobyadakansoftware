@@ -46,18 +46,21 @@ export function MapPlaceholder({ className }: { className?: string }) {
 
         {/* Highlighted block beside the marker */}
         <rect x="275" y="176" width="102" height="104" fill="#c7c7c0" />
-        <rect x="289" y="190" width="74" height="76" fill="none" stroke="#b6b6ae" strokeWidth="1.5" />
+        <rect
+          x="289"
+          y="190"
+          width="74"
+          height="76"
+          fill="none"
+          stroke="#b6b6ae"
+          strokeWidth="1.5"
+        />
 
         {/* Main diagonal avenue */}
         <g>
           <path d="M-40 150 L840 430" stroke="#e4e4de" strokeWidth="32" />
           <path d="M-40 150 L840 430" stroke="#fbfbf9" strokeWidth="26" />
-          <path
-            d="M-40 150 L840 430"
-            stroke="#d3d3cd"
-            strokeWidth="1.6"
-            strokeDasharray="11 11"
-          />
+          <path d="M-40 150 L840 430" stroke="#d3d3cd" strokeWidth="1.6" strokeDasharray="11 11" />
         </g>
 
         {/* Roundabout */}
@@ -112,7 +115,7 @@ export function MapPlaceholder({ className }: { className?: string }) {
           <p className="font-display text-[16px] font-bold uppercase leading-none tracking-[0.04em]">
             Adakan Yedek Parça
           </p>
-          <p className="mt-1.5 text-[11px] text-metallic">Organize Sanayi Bölgesi</p>
+          <p className="mt-1.5 text-[11px] text-metallic">{site.location}</p>
         </div>
       </div>
 

@@ -1,13 +1,12 @@
+import { productLink } from '@/lib/search'
 import Image from 'next/image'
 import Link from 'next/link'
 import { WhatsAppIcon } from '@/components/icons'
-import { whatsappLink, type Product } from '@/lib/data'
+import { type Product } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
 export function ProductCard({ product, className }: { product: Product; className?: string }) {
-  const inquiry = whatsappLink(
-    `Merhaba, ${product.name} (OEM: ${product.oem[0]}) hakkında fiyat bilgisi almak istiyorum.`,
-  )
+  const inquiry = productLink(product)
   const extraModels = product.compatibility.length - 1
 
   return (
@@ -25,7 +24,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
         <div className="aspect-[4/3] w-full">
           <Image
             src={product.image}
-            alt=""
+            alt={product.name}
             fill
             sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 50vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
