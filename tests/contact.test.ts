@@ -12,15 +12,15 @@ const body = {
   mesaj: 'Deneme',
 }
 let client = 0
-const send = (data: unknown, origin = site.origin) =>
+const send = (data: unknown, origin = site.origin, key = crypto.randomUUID(), ip = '192.0.2.' + ++client) =>
   POST(
     new Request(site.origin + '/api/contact', {
       method: 'POST',
       headers: {
         origin,
         'content-type': 'application/json',
-        'idempotency-key': crypto.randomUUID(),
-        'x-vercel-forwarded-for': '192.0.2.' + ++client,
+        'idempotency-key': key,
+        'x-vercel-forwarded-for': ip,
       },
       body: JSON.stringify(data),
     }),
@@ -78,6 +78,30 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   statusId = id
   event = 'bounced'
   assert.equal((await send(body)).status, 502)
+  await t.test('Eşzamanlı istekler, bağlantı kaybı ve aynı anahtarla tekrar', async () => {
+    const keys: string[] = []
+    let offline = true
+    transport.mock.mockImplementation(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method === 'POST') {
+        keys.push(new Headers(options.headers).get('idempotency-key') || '')
+        await new Promise(resolve => setTimeout(resolve, 10))
+        if (offline) throw new TypeError('offline')
+        return Response.json({ id })
+      }
+      throw new DOMException('timeout', 'TimeoutError')
+    })
+    const requests = Array.from({ length: 10 }, () => crypto.randomUUID())
+    const responses = await Promise.all(requests.map(key => send(body, site.origin, key, '192.0.2.250')))
+    assert.equal(responses.filter(r => r.status === 429).length, 5)
+    assert.equal(responses.filter(r => r.status === 502).length, 5)
+    assert.deepEqual(new Set(keys), new Set(requests.slice(0, 5)))
+    offline = false
+    const retry = await send(body, site.origin, requests[0])
+    assert.equal(keys.length, 6)
+    assert.equal(keys.at(-1), requests[0])
+    assert.equal(retry.status, 202)
+    assert.deepEqual(await retry.json(), { state: 'pending' })
+  })
   process.env.VERCEL = '0'
   const start = Date.now()
   let elapsed = 0
