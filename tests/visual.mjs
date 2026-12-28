@@ -1,24 +1,10 @@
+import { originalRoutes } from './routes.mjs'
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 const dir = '.qa/' + process.argv[2]
 const origin = process.env.TEST_URL || 'http://127.0.0.1:3141'
 fs.mkdirSync(dir, { recursive: true })
-const routes = [
-  '',
-  'hakkimizda',
-  'iletisim',
-  'markalar',
-  'urun-gruplari',
-  'urunler',
-  '404',
-  ...Array.from(
-    fs
-      .readFileSync('lib/data.ts', 'utf8')
-      .split('export type Product')[1]
-      .matchAll(/slug: '([^']+)'/g),
-    (m) => 'urunler/' + m[1],
-  ),
-]
+const routes = [...originalRoutes, '404']
 const browser = await chromium.launch({
   channel: 'chrome',
   args: [

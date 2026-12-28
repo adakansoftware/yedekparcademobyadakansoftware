@@ -1,24 +1,10 @@
+import { publicRoutes } from './routes.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import axe from 'axe-core'
 import fs from 'node:fs'
 const url = 'http://127.0.0.1:3141'
-const routes = [
-  '',
-  'hakkimizda',
-  'iletisim',
-  'gizlilik',
-  'markalar',
-  'urun-gruplari',
-  'urunler',
-  ...Array.from(
-    fs
-      .readFileSync('lib/data.ts', 'utf8')
-      .split('export type Product')[1]
-      .matchAll(/slug: '([^']+)'/g),
-    (m) => 'urunler/' + m[1],
-  ),
-]
+const routes = publicRoutes
 const browser = await chromium.launch({ channel: 'chrome' })
 const errors = [],
   links = new Set(),

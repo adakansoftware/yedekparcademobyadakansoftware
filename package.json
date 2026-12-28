@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint app components lib tests --max-warnings 0",
     "test": "tsx --conditions=react-server --test tests/*.test.ts",
-    "test:e2e": "node tests/e2e.mjs",
-    "test:visual": "node tests/visual.mjs after && node tests/compare.mjs"
+    "test:e2e": "node --conditions=react-server --import tsx tests/e2e.mjs",
+    "test:visual": "node --conditions=react-server --import tsx tests/visual.mjs after && node tests/compare.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

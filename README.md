@@ -39,7 +39,7 @@ Görsel test için onaylı sürümü ayrı bir klasörde 3142 portunda çalışt
 
 ```powershell
 $env:TEST_URL="http://127.0.0.1:3142"
-node tests/visual.mjs reference
+node --conditions=react-server --import tsx tests/visual.mjs reference
 Remove-Item Env:TEST_URL
 pnpm test:visual
 ```

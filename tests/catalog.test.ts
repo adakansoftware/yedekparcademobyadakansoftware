@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { normalize, createSearch, productLink, vehicleLink } from '../lib/search'
 import {
   listings,
@@ -63,13 +63,57 @@ test('Uyumluluk aynı kayıtta olmalı', () => {
     1,
   )
 })
-test('Kimlik, adres ve görsel bütünlüğü', () => {
-  assert.equal(new Set(products.map((p) => p.id)).size, products.length)
+test('Yayımlanan ürünler, kategoriler ve bağlantılar tutarlı', () => {
   assert.equal(getProduct('yok'), undefined)
+  const ids = new Set(products.map((p) => p.id))
+  assert.equal(ids.size, products.length)
+  assert.equal(new Set(categories.map((c) => c.slug)).size, categories.length)
+  assert.equal(new Set(brands.map((b) => b.name)).size, brands.length)
+  for (const item of [...categories, ...products])
+    assert.match(item.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   for (const p of products) {
     assert.equal(getProduct(p.slug), p)
-    assert.ok(getCategory(p.category))
-    for (const image of p.gallery) assert.ok(image.alt && existsSync('public' + image.src))
+    assert.ok(getCategory(p.category), p.slug)
+    assert.ok(
+      brands.some((b) => b.name === p.brand),
+      p.slug,
+    )
+    assert.ok(p.name.trim() && p.summary.trim() && p.id.trim(), p.slug)
+    assert.ok(p.oem.length && p.oem.every((code) => normalize(code)), p.slug)
+    assert.ok(p.compatibility.length, p.slug)
+    for (const id of p.related || []) assert.ok(id !== p.id && ids.has(id), p.slug)
+    for (const fit of p.fits) {
+      assert.ok(fit.brand.trim() && fit.model.trim(), p.slug)
+      if (fit.from === undefined && fit.to === undefined) continue
+      assert.ok(
+        fit.from &&
+          fit.to &&
+          Number.isInteger(fit.from) &&
+          Number.isInteger(fit.to) &&
+          fit.from <= fit.to,
+        p.slug,
+      )
+    }
+  }
+})
+
+test('Kart ve galeri dosyaları büyük/küçük harf dahil doğru WebP yollarını kullanır', () => {
+  const files = new Set(readdirSync('public/images').map((f) => '/images/' + f))
+  const paths = new Set(categories.map((c) => c.image))
+  for (const p of products) {
+    assert.ok(p.gallery.length, p.slug)
+    paths.add(p.image)
+    for (const image of p.gallery) {
+      assert.ok(image.alt.trim(), image.src)
+      paths.add(image.src)
+    }
+  }
+  for (const path of paths) {
+    assert.ok(files.has(path), path)
+    const bytes = readFileSync('public' + path)
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', path)
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', path)
+    assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, path)
   }
 })
 test('WhatsApp', () => {
