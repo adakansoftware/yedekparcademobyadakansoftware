@@ -201,11 +201,6 @@
   );
 }
 
-.text-stroke-faint {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(247, 247, 245, 0.085);
-}
-
 .no-scrollbar {
   scrollbar-width: none;
 }

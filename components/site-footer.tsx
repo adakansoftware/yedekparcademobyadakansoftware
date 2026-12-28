@@ -11,13 +11,6 @@ export function SiteFooter() {
         <div className="h-full w-32 bg-racing" />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[-2vw] select-none text-center font-display text-[24vw] font-black uppercase leading-[0.7] tracking-[-0.02em] text-stroke-faint"
-      >
-        Adakan
-      </div>
-
       <div className="wrap relative z-10">
         <div className="grid gap-10 border-b border-white/10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="lg:col-span-4">
