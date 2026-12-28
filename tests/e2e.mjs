@@ -11,7 +11,10 @@ const errors = [],
   issues = {}
 try {
   const p = await browser.newPage({ reducedMotion: 'reduce' })
-  p.setDefaultTimeout(6000)
+  p.setDefaultTimeout(process.env.CI ? 15000 : 6000)
+  p.on('response', response => {
+    if (response.status() >= 400) errors.push([response.status(), response.url()])
+  })
   p.on('pageerror', (e) => errors.push(e.message))
   p.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push(m.text())
@@ -34,6 +37,8 @@ try {
   }
   for (const path of routes) {
     await visit(path)
+    assert.match(await p.locator('meta[name="robots"]').first().getAttribute('content'), /noindex/)
+    assert.equal(await p.locator('script[type="application/ld+json"]').count(), 0)
     assert.equal(await p.locator('h1').count(), 1, path)
     assert.equal(await p.locator('link[rel=canonical]').count(), 1, path)
     for (const href of await p
@@ -160,6 +165,13 @@ try {
     data: {},
   })
   assert.equal(rejected.status(), 403)
+  for (const [path, violations] of Object.entries(issues)) {
+    for (const [rule, nodes] of violations) {
+      if (rule === 'color-contrast') {
+        console.warn('Kontrast incelemesi gerekli', '/' + path, nodes.length)
+      } else errors.push([path, rule, nodes])
+    }
+  }
   assert.deepEqual(errors, [])
   console.log('Journeys OK')
 } finally {

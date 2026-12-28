@@ -47,3 +47,7 @@ pnpm test:visual
 Görüntüler yereldir, Git'e eklenmez. Karşılaştırma piksel farkı olduğunda hata verir. Aynı Chrome sürümünü ve işletim sistemini kullanın. Animasyonlar test sırasında durdurulur.
 
 [Dağıtım](DEPLOYMENT.md) · [Müşteri teslimi](CLIENT_HANDOFF.md) · [Kontrol listesi](DELIVERY_CHECKLIST.md)
+
+## GitHub kontrolleri
+
+Quality iş akışı main dalına gönderimlerde ve bu dala açılan PR’larda kilitli kurulum, bağımlılık taraması, tip kontrolü, lint, birim testleri, üretim derlemesi ve Chrome testlerini çalıştırır. Yüksek veya kritik güvenlik bulguları denetimi durdurur. Tasarım onayı bekleyen kontrast bulguları uyarı olarak kaydedilir. Diğer axe ihlalleri testi durdurur. Görsel karşılaştırma aynı yerel Chrome ortamında ayrıca çalıştırılır. İş akışı yayın yapmaz ve Vercel dağıtımını otomatik olarak engellemez.
