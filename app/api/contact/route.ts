@@ -3,14 +3,25 @@ import { deliver, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
 import { z } from 'zod'
 
+const WINDOW_MS = 60_000
+const MAX_ATTEMPTS = 5
+const MAX_BUCKETS = 4096
 const buckets = new Map<string, { until: number; count: number }>()
 function limited(key: string) {
   const now = Date.now()
-  for (const [k, v] of buckets) if (v.until <= now) buckets.delete(k)
+  // Fixed windows expire in insertion order. Hits never extend a window.
+  for (const [id, bucket] of buckets) {
+    if (bucket.until > now) break
+    buckets.delete(id)
+  }
   const entry = buckets.get(key)
-  if (entry) return ++entry.count > 5
-  if (buckets.size >= 4096) return true
-  buckets.set(key, { until: now + 60000, count: 1 })
+  if (entry) {
+    if (entry.count >= MAX_ATTEMPTS) return true
+    entry.count++
+    return false
+  }
+  if (buckets.size >= MAX_BUCKETS) return true
+  buckets.set(key, { until: now + WINDOW_MS, count: 1 })
   return false
 }
 const result = (state: string, status: number) =>

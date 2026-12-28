@@ -53,6 +53,13 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   event = 'bounced'
   assert.equal((await send(body)).status, 502)
   process.env.TRUST_CF_IP = 'false'
+  const start = Date.now()
+  let elapsed = 0
+  t.mock.method(Date, 'now', () => start + elapsed)
   for (let i = 0; i < 5; i++) assert.equal((await send({})).status, 422)
   assert.equal((await send({})).status, 429)
+  elapsed = 59_999
+  assert.equal((await send({})).status, 429)
+  elapsed = 60_000
+  assert.equal((await send({})).status, 422)
 })
