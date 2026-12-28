@@ -133,9 +133,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 py-6 text-[12.5px] text-metallic sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 py-6 text-center text-[12.5px] text-metallic sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <p>{'© 2026 ' + site.name + '. Tüm hakları saklıdır.'}</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:pr-20">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-end md:pr-20">
             <a href="/gizlilik#kvkk" className="transition-colors hover:text-industrial">
               KVKK
             </a>
@@ -143,9 +143,17 @@ export function SiteFooter() {
               Gizlilik Politikası
             </a>
             <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
-            <span>
-              Designed by <span className="text-industrial/80">Adakan Software</span>
-            </span>
+            <div lang="en" className="adakan-credit w-full whitespace-nowrap text-xs font-normal sm:w-auto">
+              Designed by{' '}
+              <a
+                href="https://www.adakansoftware.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-industrial no-underline transition-colors duration-200 hover:text-racing"
+              >
+                Adakan Software
+              </a>
+            </div>
           </div>
         </div>
       </div>
