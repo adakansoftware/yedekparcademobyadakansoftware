@@ -17,7 +17,7 @@ Yerel adres http://localhost:3000. Üretim denemesi için geliştirme sunucusunu
 
 - `app` sayfaları, metadata yollarını ve iletişim POST işlemini içerir. Ürün detayları derlemede üretilir.
 - `components` sunucu bileşenleri ile menü, galeri, arama, form ve kaydırıcı gibi etkileşimli bileşenleri içerir.
-- `lib/site.ts` firma bilgilerini, `lib/data.ts` kataloğu, `lib/search.ts` eşleştirmeyi ve mesajları yönetir. `lib/contact.ts` ortak doğrulama, `lib/mail.ts` yalnızca sunucuda e-posta gönderimi içindir.
+- `lib/site.ts` firma bilgilerini, `lib/data.ts` sunucu kataloğunu, `lib/taxonomy.ts` ortak kategori ve markaları, `lib/search.ts` eşleştirmeyi ve mesajları yönetir. `lib/contact.ts` ortak doğrulama, `lib/mail.ts` yalnızca sunucuda e-posta gönderimi içindir.
 - `/urunler?arac=Volkswagen&model=Golf+VII&yil=2016&parca=fren+balatasi` örnek aramadır. Tekrarlanan kategori veya marka aynı grup içinde alternatif, farklı gruplar birlikte zorunludur. Sıra ve sayfa URL'de saklanır.
 
 ## Kontroller

@@ -1,6 +1,6 @@
 import { Phone } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
-import { site, whatsappLink } from '@/lib/data'
+import { site, whatsappLink } from '@/lib/taxonomy'
 
 export function FloatingActions() {
   return (

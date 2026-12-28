@@ -1,3 +1,4 @@
+import { listings } from '@/lib/data'
 import { connection } from 'next/server'
 import { metadataFor, Schema } from '@/lib/seo'
 import { PageHero } from '@/components/page-hero'
@@ -31,7 +32,7 @@ export default async function UrunlerPage() {
 
       <section aria-label="Ürün kataloğu" className="bg-industrial py-10 lg:py-14">
         <div className="wrap">
-          <ProductCatalog />
+          <ProductCatalog products={listings} />
         </div>
       </section>
     </>

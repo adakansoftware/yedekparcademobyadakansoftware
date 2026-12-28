@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
 import { InstagramIcon } from '@/components/icons'
-import { categories, mainNav, site, whatsappLink } from '@/lib/data'
+import { categories, mainNav, site, whatsappLink } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
 
 export function SiteHeader() {

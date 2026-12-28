@@ -1,11 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { normalize, searchProducts, modelsFor, productLink, vehicleLink } from '../lib/search'
-import { products, categories, brands, getProduct, getCategory } from '../lib/data'
+import { normalize, createSearch, productLink, vehicleLink } from '../lib/search'
+import {
+  listings,
+  vehicleOptions,
+  products,
+  categories,
+  brands,
+  getProduct,
+  getCategory,
+} from '../lib/data'
 import { validateOrigin, whatsappLink } from '../lib/site'
 import { contact } from '../lib/contact'
 
+const searchProducts = createSearch(products)
+const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
 test('Türkçe arama', () => {
   assert.equal(normalize('İĞŞıçÖÜ'), 'igsicou')
@@ -117,4 +127,14 @@ test('Her OEM kodu boşluksuz aranabilir ve sonuç sıralaması dizini değişti
   assert.deepEqual(results, products)
   results.reverse()
   assert.deepEqual(searchProducts(params), products)
+})
+
+test('İstemci yalnızca yayımlanan kart ve arama alanlarını alır', () => {
+  assert.deepEqual(
+    listings.map((p) => p.slug),
+    products.filter((p) => p.published).map((p) => p.slug),
+  )
+  for (const p of listings)
+    for (const key of ['id', 'order', 'published', 'specs', 'summary', 'seo', 'related', 'gallery'])
+      assert.ok(!(key in p))
 })

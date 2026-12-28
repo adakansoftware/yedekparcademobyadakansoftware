@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { WhatsAppIcon } from '@/components/icons'
-import { whatsappLink } from '@/lib/data'
+import { whatsappLink } from '@/lib/taxonomy'
 
 export function WhatsAppCta() {
   const link = whatsappLink(

@@ -1,7 +1,9 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { searchProducts, vehicleLink } from '@/lib/search'
+import { useMemo } from 'react'
+import type { Listing } from '@/lib/data'
+import { createSearch, vehicleLink } from '@/lib/search'
 import {
   ArrowUpDown,
   Check,
@@ -13,13 +15,14 @@ import {
 } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
 import { ProductCard } from '@/components/product-card'
-import { brands, categories, products as allProducts, whatsappLink } from '@/lib/data'
+import { brands, categories, whatsappLink } from '@/lib/taxonomy'
 import { btnRed } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 6
 
 type FiltersProps = {
+  allProducts: Listing[]
   selectedCategories: string[]
   selectedBrands: string[]
   onToggleCategory: (slug: string) => void
@@ -28,6 +31,7 @@ type FiltersProps = {
 }
 
 function Filters({
+  allProducts,
   selectedCategories,
   selectedBrands,
   onToggleCategory,
@@ -132,7 +136,8 @@ function Filters({
   )
 }
 
-export function ProductCatalog() {
+export function ProductCatalog({ products }: { products: Listing[] }) {
+  const searchProducts = useMemo(() => createSearch(products), [products])
   const params = new URLSearchParams(useSearchParams())
   const selectedCategories = params.getAll('kategori')
   const selectedBrands = params.getAll('marka')
@@ -179,6 +184,7 @@ export function ProductCatalog() {
         <div className="sticky top-28">
           <div className="border border-line bg-card p-5">
             <Filters
+              allProducts={products}
               selectedCategories={selectedCategories}
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}
@@ -228,6 +234,7 @@ export function ProductCatalog() {
           </summary>
           <div className="border-t border-line px-4 py-2">
             <Filters
+              allProducts={products}
               selectedCategories={selectedCategories}
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}

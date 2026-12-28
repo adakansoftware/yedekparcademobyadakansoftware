@@ -3,7 +3,7 @@ import Link from '@/components/site-link'
 import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { categories } from '@/lib/data'
+import { categories } from '@/lib/taxonomy'
 import { btnOutlineDark } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 

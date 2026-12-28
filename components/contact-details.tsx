@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Clock, Mail, MapPin, Navigation, Phone, type LucideIcon } from 'lucide-react'
-import { site } from '@/lib/data'
+import { site } from '@/lib/taxonomy'
 import { btnDark } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 

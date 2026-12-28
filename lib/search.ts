@@ -1,4 +1,5 @@
-import { products, getCategory, type Product } from './data'
+import type { Listing } from './data'
+import { getCategory } from './taxonomy'
 import { whatsappLink, site } from './site'
 
 export function normalize(text: string) {
@@ -10,66 +11,60 @@ export function normalize(text: string) {
     .replace(/[^a-z0-9]/g, '')
 }
 
-const fits = products.flatMap((p) => p.fits)
-const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'tr'))
-export const vehicleBrands = unique(fits.map((f) => f.brand))
-export const modelsFor = (brand: string) =>
-  unique(fits.filter((f) => f.brand === brand).map((f) => f.model))
 const yearNow = new Date().getUTCFullYear()
 export const vehicleYears = Array.from({ length: yearNow - 1979 }, (_, i) => String(yearNow - i))
 
 // The published catalog is static for the lifetime of the module.
-const searchIndex = products.map((product) => ({
-  product,
-  references: product.oem.map(normalize),
-  fields: [
-    product.name,
-    product.brand,
-    product.subcategory || '',
-    getCategory(product.category)?.name || '',
-    product.manufacturerRef || '',
-  ].map(normalize),
-}))
+export function createSearch<T extends Listing>(products: readonly T[]) {
+  const searchIndex = products.map((product) => ({
+    product,
+    references: product.oem.map(normalize),
+    fields: [
+      product.name,
+      product.brand,
+      product.subcategory || '',
+      getCategory(product.category)?.name || '',
+      product.manufacturerRef || '',
+    ].map(normalize),
+  }))
 
-export function searchProducts(params: URLSearchParams): Product[] {
-  const categories = new Set(params.getAll('kategori'))
-  const brands = new Set(params.getAll('marka'))
-  const brand = params.get('arac'),
-    model = params.get('model'),
-    year = params.get('yil')
-  const raw = params.get('parca')?.trim() || ''
-  const terms = raw.slice(0, 120).split(/\s+/).map(normalize).filter(Boolean)
-  if (raw.length > 120 || (raw && !terms.length) || (year && !/^\d{4}$/.test(year))) return []
-  const reference = terms.join('')
-  const matches: Product[] = []
-  for (const { product: p, references, fields } of searchIndex) {
-    if (
-      (categories.size && !categories.has(p.category)) ||
-      (brands.size && !brands.has(p.brand))
-    )
-      continue
-    if (
-      (brand || model || year) &&
-      !p.fits.some(
-        (f) =>
-          (!brand || brand === f.brand) &&
-          (!model || model === f.model) &&
-          (!year ||
-            (f.from !== undefined && f.to !== undefined && f.from <= +year && +year <= f.to)),
+  return function searchProducts(params: URLSearchParams): T[] {
+    const categories = new Set(params.getAll('kategori'))
+    const brands = new Set(params.getAll('marka'))
+    const brand = params.get('arac'),
+      model = params.get('model'),
+      year = params.get('yil')
+    const raw = params.get('parca')?.trim() || ''
+    const terms = raw.slice(0, 120).split(/\s+/).map(normalize).filter(Boolean)
+    if (raw.length > 120 || (raw && !terms.length) || (year && !/^\d{4}$/.test(year))) return []
+    const reference = terms.join('')
+    const matches: T[] = []
+    for (const { product: p, references, fields } of searchIndex) {
+      if ((categories.size && !categories.has(p.category)) || (brands.size && !brands.has(p.brand)))
+        continue
+      if (
+        (brand || model || year) &&
+        !p.fits.some(
+          (f) =>
+            (!brand || brand === f.brand) &&
+            (!model || model === f.model) &&
+            (!year ||
+              (f.from !== undefined && f.to !== undefined && f.from <= +year && +year <= f.to)),
+        )
       )
-    )
-      continue
-    if (
-      !terms.length ||
-      references.some((code) => code.includes(reference)) ||
-      terms.every((term) => fields.some((v) => v.includes(term)))
-    ) {
-      matches.push(p)
+        continue
+      if (
+        !terms.length ||
+        references.some((code) => code.includes(reference)) ||
+        terms.every((term) => fields.some((v) => v.includes(term)))
+      ) {
+        matches.push(p)
+      }
     }
+    return matches
   }
-  return matches
 }
-export function productLink(p: Product) {
+export function productLink(p: Listing) {
   return whatsappLink(`Merhaba, aşağıdaki ürün hakkında bilgi almak istiyorum.
 
 Ürün: ${p.name}

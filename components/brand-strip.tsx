@@ -3,7 +3,7 @@ import Link from '@/components/site-link'
 import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { brands } from '@/lib/data'
+import { brands } from '@/lib/taxonomy'
 import { btnOutlineLight } from '@/lib/styles'
 
 export function BrandStrip() {

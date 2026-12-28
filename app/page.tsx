@@ -1,3 +1,4 @@
+import { vehicleOptions } from '@/lib/data'
 import { AboutSection } from '@/components/about-section'
 import { BrandStrip } from '@/components/brand-strip'
 import { CategoryGrid } from '@/components/category-grid'
@@ -12,7 +13,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <VehicleFinder />
+      <VehicleFinder options={vehicleOptions} />
       <CategoryGrid />
       <BrandStrip />
       <FeaturedProducts />

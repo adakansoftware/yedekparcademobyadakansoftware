@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from '@/components/site-link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
-import { whatsappLink } from '@/lib/data'
+import { whatsappLink } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
 
 const slides = [

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { CarFront, ChevronDown, Search } from 'lucide-react'
-import { vehicleBrands, modelsFor, vehicleYears } from '@/lib/search'
+import { vehicleYears } from '@/lib/search'
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
@@ -28,7 +28,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 const selectClass =
   'w-full cursor-pointer appearance-none bg-transparent pr-7 text-[15px] font-medium text-carbon focus:outline-none'
 
-export function VehicleFinder() {
+export function VehicleFinder({ options }: { options: { brand: string; models: string[] }[] }) {
   const router = useRouter()
   const [brand, setBrand] = useState('')
 
@@ -77,7 +77,7 @@ export function VehicleFinder() {
                 className={selectClass}
               >
                 <option value="">Seçiniz</option>
-                {vehicleBrands.map((brand) => (
+                {options.map(({ brand }) => (
                   <option key={brand}>{brand}</option>
                 ))}
               </select>
@@ -93,7 +93,7 @@ export function VehicleFinder() {
                 className={selectClass}
               >
                 <option value="">Seçiniz</option>
-                {modelsFor(brand).map((model) => (
+                {(options.find((v) => v.brand === brand)?.models || []).map((model) => (
                   <option key={model}>{model}</option>
                 ))}
               </select>

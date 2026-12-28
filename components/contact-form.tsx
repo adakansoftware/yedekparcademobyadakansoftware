@@ -4,7 +4,7 @@ import { contact } from '@/lib/contact'
 import { useRef, useState, type FormEvent } from 'react'
 import { CircleCheck, Phone, Send } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
-import { site, whatsappLink } from '@/lib/data'
+import { site, whatsappLink } from '@/lib/taxonomy'
 import { btnOutlineDark, btnRed } from '@/lib/styles'
 
 const fieldClass =

@@ -2,7 +2,7 @@ import Link from '@/components/site-link'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
 import { InstagramIcon, WhatsAppIcon } from '@/components/icons'
-import { categories, mainNav, site, whatsappLink } from '@/lib/data'
+import { categories, mainNav, site, whatsappLink } from '@/lib/taxonomy'
 
 export function SiteFooter() {
   return (

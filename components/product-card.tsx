@@ -2,10 +2,10 @@ import { productLink } from '@/lib/search'
 import Image from 'next/image'
 import Link from '@/components/site-link'
 import { WhatsAppIcon } from '@/components/icons'
-import { type Product } from '@/lib/data'
+import type { Listing } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
-export function ProductCard({ product, className }: { product: Product; className?: string }) {
+export function ProductCard({ product, className }: { product: Listing; className?: string }) {
   const inquiry = productLink(product)
   const extraModels = product.compatibility.length - 1
 

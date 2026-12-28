@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react'
-import { site } from '@/lib/data'
+import { site } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
 
 const cols = [0, 118, 252, 402, 528, 662, 800]
