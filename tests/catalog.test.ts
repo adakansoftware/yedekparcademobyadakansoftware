@@ -103,3 +103,18 @@ test('İletişim alanları', () => {
   ])
     assert.ok(!contact.safeParse({ ...body, ...invalid }).success)
 })
+
+test('Her OEM kodu boşluksuz aranabilir ve sonuç sıralaması dizini değiştirmez', () => {
+  for (const product of products) {
+    for (const code of product.oem) {
+      assert.ok(find({ parca: code.replaceAll(' ', '') }).includes(product))
+    }
+  }
+  const params = new URLSearchParams()
+  for (const category of categories) params.append('kategori', category.slug)
+  for (const brand of brands) params.append('marka', brand.name)
+  const results = searchProducts(params)
+  assert.deepEqual(results, products)
+  results.reverse()
+  assert.deepEqual(searchProducts(params), products)
+})
