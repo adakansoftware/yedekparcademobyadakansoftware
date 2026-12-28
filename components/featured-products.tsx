@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { ArrowUpRight } from 'lucide-react'
 import { ProductCard } from '@/components/product-card'
 import { Reveal } from '@/components/reveal'

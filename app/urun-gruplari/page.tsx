@@ -1,6 +1,6 @@
 import { metadataFor, Schema } from '@/lib/seo'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { PageHero } from '@/components/page-hero'
 import { Reveal } from '@/components/reveal'

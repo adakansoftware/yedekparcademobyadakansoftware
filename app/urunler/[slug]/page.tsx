@@ -1,7 +1,7 @@
 import { metadataFor, Schema } from '@/lib/seo'
 import { productLink } from '@/lib/search'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { notFound } from 'next/navigation'
 import { CarFront, Check, ChevronRight, Phone } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'

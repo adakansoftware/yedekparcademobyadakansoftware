@@ -1,6 +1,6 @@
 import { productLink } from '@/lib/search'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { WhatsAppIcon } from '@/components/icons'
 import { type Product } from '@/lib/data'
 import { cn } from '@/lib/utils'

@@ -2,7 +2,7 @@
 
 import { useRef, useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
 import { whatsappLink } from '@/lib/data'

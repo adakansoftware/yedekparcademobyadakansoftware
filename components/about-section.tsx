@@ -1,6 +1,6 @@
 import { site } from '@/lib/site'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/site-link'
 import { ArrowRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 
