@@ -2,6 +2,8 @@
 
 ## Yerelde tamamlanan kontroller
 
+- [x] WebKit (iPhone 13) ve Chrome (Pixel 5) emülasyonunda 19 sayfanın dikey ve yatay genişlikleri, dokunarak menü açma, Escape ile kapatma, çevrimdışı demo bildirimi ve forma dönüş kontrol edildi. Chrome kurulu olmalı. `pnpm exec playwright install webkit` ardından yerel üretim sürümü 127.0.0.1:3141 üzerinde demo modunda çalışırken `pnpm test:mobile` komutunu kullanın. Bu kontrol fiziksel cihaz ve gerçek e-posta teslimatı testlerini kapsamaz.
+
 - [x] Başlangıç sürümü ca6140f. Çalışmaya başlarken Git çalışma ağacı temizdi. İlk sürümde derleme tip hatalarını yok sayıyor, araç formu seçimi iletmiyor, katalog filtreleri yerel durumda tutuluyor ve iletişim formu yalnız demo ekranı açıyordu.
 - [x] pnpm typecheck, pnpm lint, on otomatik test, Next.js üretim derlemesi. pnpm audit bilinen açık bildirmedi. pnpm peers check uyumsuzluk bildirmedi.
 - [x] Chrome ile 19 sayfa, 37 farklı iç bağlantı, geçersiz ürün için HTTP 404, sekiz kategori, ürün markaları, galeri, menü, dokunmatik kaydırma olayı, filtreler, geçmiş ve form demo durumları. Her ürünün tanımlı araç kayıtları ve kategori/marka çiftleri birim testlerinde kontrol edildi.
