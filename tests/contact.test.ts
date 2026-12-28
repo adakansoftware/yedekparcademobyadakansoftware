@@ -63,12 +63,19 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   transport.mock.mockImplementation(async () => new Response(null, { status: 401 }))
   assert.equal((await send(body)).status, 502)
   let event = 'queued'
-  transport.mock.mockImplementation(async () =>
-    Response.json({ id: crypto.randomUUID(), last_event: event }),
-  )
+  const id = crypto.randomUUID()
+  let statusId = id
+  transport.mock.mockImplementation(async (url: unknown) => {
+    if (url === 'https://api.resend.com/emails') return Response.json({ id })
+    assert.equal(url, 'https://api.resend.com/emails/' + id)
+    return Response.json({ id: statusId, last_event: event })
+  })
   assert.equal((await send(body)).status, 202)
   event = 'delivered'
   assert.equal((await send(body)).status, 200)
+  statusId = crypto.randomUUID()
+  assert.equal((await send(body)).status, 202)
+  statusId = id
   event = 'bounced'
   assert.equal((await send(body)).status, 502)
   process.env.VERCEL = '0'

@@ -46,7 +46,9 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
       signal: AbortSignal.timeout(3000),
     })
     if (!status.ok) return 'pending'
-    const event = (await status.json()).last_event
+    const receipt = z.object({ id: z.literal(id), last_event: z.string() }).safeParse(await status.json())
+    if (!receipt.success) return 'pending'
+    const event = receipt.data.last_event
     if (event === 'delivered') return 'delivered'
     if (['failed', 'bounced', 'suppressed', 'canceled'].includes(event)) return 'failed'
   } catch {
