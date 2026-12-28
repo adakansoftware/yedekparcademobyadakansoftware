@@ -1,12 +1,18 @@
 import 'server-only'
 import { z } from 'zod'
 import type { Inquiry } from './contact'
+import { site } from './site'
 const settings = z.object({
-  RESEND_API_KEY: z.string().trim().min(10),
+  RESEND_API_KEY: z.string().trim().min(10).max(512).regex(/^[!-~]+$/),
   CONTACT_FROM: z.email(),
   CONTACT_TO: z.email(),
 })
 export function mailSettings() {
+  if (
+    process.env.CONTACT_ENABLED !== 'true' ||
+    process.env.NEXT_PUBLIC_ENVIRONMENT !== 'production' ||
+    !site.verified
+  ) return undefined
   return settings.safeParse({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_FROM: process.env.CONTACT_FROM,
@@ -18,6 +24,7 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
   const Authorization = 'Bearer ' + config.RESEND_API_KEY
   const response = await fetch(endpoint, {
     method: 'POST',
+    cache: 'no-store',
     redirect: 'error',
     headers: { Authorization, 'Content-Type': 'application/json', 'Idempotency-Key': key },
     body: JSON.stringify({

@@ -37,7 +37,12 @@ export async function POST(req: Request) {
     )
   )
     return result('origin', 403)
-  if (req.headers.get('content-type')?.split(';')[0] !== 'application/json')
+  if (req.headers.get('sec-fetch-site') && req.headers.get('sec-fetch-site') !== 'same-origin')
+    return result('origin', 403)
+  if (
+    req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json' ||
+    !['identity', null].includes(req.headers.get('content-encoding'))
+  )
     return result('format', 415)
   if (
     limited(
@@ -47,19 +52,21 @@ export async function POST(req: Request) {
     )
   )
     return result('limit', 429)
+  const maxBytes = 16 * 1024
+  if (Number(req.headers.get('content-length')) > maxBytes) return result('large', 413)
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
   if (!key.success || !req.body) return result('invalid', 400)
   const reader = req.body.getReader()
   let length = 0,
     body = ''
-  const decoder = new TextDecoder()
+  const decoder = new TextDecoder('utf-8', { fatal: true })
   let raw: unknown
   try {
     while (true) {
       const { value, done } = await reader.read()
       if (done) break
       length += value.byteLength
-      if (length > 16384) {
+      if (length > maxBytes) {
         await reader.cancel()
         return result('large', 413)
       }
@@ -68,6 +75,8 @@ export async function POST(req: Request) {
     raw = JSON.parse(body + decoder.decode())
   } catch {
     return result('invalid', 400)
+  } finally {
+    reader.releaseLock()
   }
   const parsed = contact.safeParse(raw)
   if (!parsed.success) return result('invalid', 422)

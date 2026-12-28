@@ -25,6 +25,12 @@ const send = (data: unknown, origin = site.origin) =>
     }),
   )
 test('Teslimat ve koruma mekanizmaları', async (t) => {
+  const originalVerified = site.verified
+  const environment = { ...process.env }
+  t.after(() => {
+    site.verified = originalVerified
+    process.env = environment
+  })
   process.env.TRUST_CF_IP = 'true'
   delete process.env.RESEND_API_KEY
   const transport = t.mock.method(globalThis, 'fetch', async () => {
@@ -40,6 +46,18 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     CONTACT_FROM: 'from@example.org',
     CONTACT_TO: 'to@example.org',
   })
+  process.env.CONTACT_ENABLED = 'true'
+  site.verified = true
+  process.env.NEXT_PUBLIC_ENVIRONMENT = 'demo'
+  assert.equal((await send(body)).status, 503)
+  process.env.NEXT_PUBLIC_ENVIRONMENT = 'production'
+  process.env.CONTACT_ENABLED = 'false'
+  assert.equal((await send(body)).status, 503)
+  process.env.CONTACT_ENABLED = 'true'
+  site.verified = false
+  assert.equal((await send(body)).status, 503)
+  assert.equal(transport.mock.callCount(), 0)
+  site.verified = true
   assert.equal((await send(body)).status, 502)
   transport.mock.mockImplementation(async () => new Response(null, { status: 401 }))
   assert.equal((await send(body)).status, 502)

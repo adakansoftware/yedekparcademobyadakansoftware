@@ -27,6 +27,8 @@ Derleme ortamına aşağıdakileri tanımlayın. NEXT_PUBLIC değerleri ziyaret�
 
 Önizlemelerde ayrı derleme ve false bayrakları kullanın. Canlı derlemeyi önizleme alanına kopyalamayın. Filtreli URL'ler noindex ve /urunler kanoniği alır. Doğrulama öncesi JSON-LD yayınlanmaz. Canlıda site haritası, robots, kanonikler ve ürün şemasını denetleyin.
 
+Gönderim varsayılan olarak kapalıdır. Yalnızca HTTPS, NEXT_PUBLIC_VERIFIED=true ve NEXT_PUBLIC_ENVIRONMENT=production ile derlenen sürümde çalışma zamanı değişkeni CONTACT_ENABLED=true olarak ayarlanırsa etkinleşir. Demo ve önizlemede CONTACT_ENABLED=false bırakın.
+
 Çalışma zamanı için Worker Secrets alanına RESEND_API_KEY, CONTACT_FROM ve CONTACT_TO ekleyin. Gönderen Resend'de doğrulanmış alan adına ait düz bir e-posta adresi olmalıdır. Yerelde Next.js için .env.local, Wrangler için .dev.vars kullanın. Anahtarları depoya veya build loglarına yazmayın. TRUST_CF_IP yalnızca Cloudflare'ın istemci IP başlığını güvenilir biçimde sağladığı Worker'da true olmalıdır.
 
 Form aynı origin üzerinden JSON kabul eder. Bellek sınırı dakikada beş istektir. Yerelde ortak, güvenilir Cloudflare katmanında IP başınadır. Sayaç izolatlar arasında paylaşılmaz. Yoğun kullanımda uç katmanda ek sınır uygulayın. Başarılı durum yalnızca sağlayıcı teslimatı doğruladığında gösterilir. Kuyruğa alınan talep için teslimat bekleniyor bilgisi verilir. Kesin teslimat takibini Resend panelinden yapın.
