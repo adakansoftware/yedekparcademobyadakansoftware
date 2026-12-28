@@ -3,8 +3,8 @@
 ## Yerelde tamamlanan kontroller
 
 - [x] Başlangıç sürümü ca6140f. Çalışmaya başlarken Git çalışma ağacı temizdi. İlk sürümde derleme tip hatalarını yok sayıyor, araç formu seçimi iletmiyor, katalog filtreleri yerel durumda tutuluyor ve iletişim formu yalnız demo ekranı açıyordu.
-- [x] pnpm typecheck, pnpm lint, sekiz otomatik test, Next.js üretim derlemesi ve OpenNext paketi. pnpm audit bilinen açık bildirmedi. pnpm peers check uyumsuzluk bildirmedi.
-- [x] Yerel Wrangler dry-run çıktısı 97 statik dosya ve gzip ile 1175,65 KiB Worker. Yayın yapılmadı.
+- [x] pnpm typecheck, pnpm lint, on otomatik test, Next.js üretim derlemesi ve OpenNext paketi. pnpm audit bilinen açık bildirmedi. pnpm peers check uyumsuzluk bildirmedi.
+- [x] Yerel Wrangler dry-run çıktısı 97 statik dosya ve gzip ile 1178,75 KiB Worker. Yayın yapılmadı.
 - [x] Chrome ile 19 sayfa, 37 farklı iç bağlantı, geçersiz ürün için HTTP 404, sekiz kategori, ürün markaları, galeri, menü, dokunmatik kaydırma olayı, filtreler, geçmiş ve form demo durumları. Her ürünün tanımlı araç kayıtları ve kategori/marka çiftleri birim testlerinde kontrol edildi.
 - [x] 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440 ve 1920 px ile 844 × 390 yatay görünümde belge genişliği kontrol edildi. Yatay taşma saptanmadı.
 - [x] 360, 390, 768, 1024, 1440 ve 1920 px genişlikte 18 orijinal sayfa, 404, ikinci slayt, açık menü ve ürün galerisi karşılaştırıldı. Chrome, 900 px görünüm yüksekliği, azaltılmış hareket, tam sayfa ve sabit rasterleştirme ayarları kullanıldı. 132 görüntüde piksel farkı sıfır. Referanslar .qa/reference, sonuçlar .qa/after dizininde. Bu test animasyonların zamanlamasını ölçmez.
@@ -12,7 +12,9 @@
 
 ## Güvenlik ve veri akışı
 
-Formun sunucuda ve tarayıcıda ortak Zod şeması vardır. JSON boyutu 16 KiB ile sınırlıdır. Origin, istek türü, gizli tuzak alan ve tekrar anahtarı doğrulanır. Kullanıcı bilgileri uygulama loglarına yazılmaz. Resend anahtarına yalnızca sunucu erişir. Üretim CSP başlığı çerçevelemeyi ve nesne eklentilerini engeller. Next.js satır içi kodu için unsafe-inline izni devam eder. İzolat içi hız sınırı dağıtık saldırılara karşı tek başına yeterli değildir.
+Gerçek gönderim için CONTACT_ENABLED=true, doğrulanmış HTTPS adresi ve üretim derlemesi birlikte gereklidir. Ham katalog server-only ile korunur. Ürünler Git geçmişinde kalacağı için bu koruma gizli verilerin repoya eklenmesine izin vermez.
+
+Formun sunucuda ve tarayıcıda ortak Zod şeması vardır. JSON boyutu 16 KiB ile sınırlıdır. Origin, istek türü, gizli tuzak alan ve tekrar anahtarı doğrulanır. Kullanıcı bilgileri uygulama loglarına yazılmaz. Resend anahtarına yalnızca sunucu erişir. Sayfa politikaları next.config.mjs içinde, Worker dışından sunulan dosyaların politikaları public/_headers içinde yer alır. Tarayıcı testleri üretim sayfalarının başlıklarını ve geçersiz API isteklerinin yanıtlarını doğrular. Üretim CSP başlığı çerçevelemeyi ve nesne eklentilerini engeller. Next.js satır içi kodu için unsafe-inline izni devam eder. İzolat içi hız sınırı dağıtık saldırılara karşı tek başına yeterli değildir.
 
 ## Yayından önce açık maddeler
 

@@ -33,6 +33,18 @@ try {
   const visit = async (path) => {
     const res = await p.goto(url + '/' + path)
     assert.equal(res.status(), 200, path)
+    const headers = res.headers()
+    assert.equal(headers['x-powered-by'], undefined)
+    assert.equal(headers['x-content-type-options'], 'nosniff')
+    assert.equal(headers['referrer-policy'], 'same-origin')
+    assert.equal(headers['x-frame-options'], 'DENY')
+    for (const directive of [
+      "base-uri 'none'",
+      "frame-ancestors 'none'",
+      "script-src-attr 'none'",
+    ]) {
+      assert.ok(headers['content-security-policy']?.includes(directive), path + ' ' + directive)
+    }
   }
   for (const path of routes) {
     await visit(path)
@@ -149,6 +161,14 @@ try {
   const headers = { origin: url, 'idempotency-key': crypto.randomUUID() }
   const invalid = await p.request.post(endpoint, { headers, data: { website: 'bot' } })
   assert.equal(invalid.status(), 422)
+  assert.equal(invalid.headers()['cache-control'], 'no-store')
+  const malformed = await p.request.post(endpoint, {
+    headers: { ...headers, 'content-type': 'application/json' },
+    data: Buffer.from([0xff]),
+  })
+  assert.equal(malformed.status(), 400)
+  const wrongType = await p.request.post(endpoint, { headers, data: 'test' })
+  assert.equal(wrongType.status(), 415)
   const rejected = await p.request.post(endpoint, {
     headers: { ...headers, origin: 'https://invalid.example' },
     data: {},
