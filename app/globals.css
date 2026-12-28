@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/fonts/adakan-credit.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+}
+
 .adakan-credit {
   font-family: 'SF Pro Display', system-ui, sans-serif;
 }
