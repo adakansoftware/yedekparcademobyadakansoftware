@@ -11,6 +11,7 @@ const body = {
   konu: '',
   mesaj: 'Deneme',
 }
+let client = 0
 const send = (data: unknown, origin = site.origin) =>
   POST(
     new Request(site.origin + '/api/contact', {
@@ -19,7 +20,7 @@ const send = (data: unknown, origin = site.origin) =>
         origin,
         'content-type': 'application/json',
         'idempotency-key': crypto.randomUUID(),
-        'cf-connecting-ip': crypto.randomUUID(),
+        'x-vercel-forwarded-for': '192.0.2.' + ++client,
       },
       body: JSON.stringify(data),
     }),
@@ -31,7 +32,7 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     site.verified = originalVerified
     process.env = environment
   })
-  process.env.TRUST_CF_IP = 'true'
+  process.env.VERCEL = '1'
   delete process.env.RESEND_API_KEY
   const transport = t.mock.method(globalThis, 'fetch', async () => {
     throw new Error('offline')
@@ -70,7 +71,7 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   assert.equal((await send(body)).status, 200)
   event = 'bounced'
   assert.equal((await send(body)).status, 502)
-  process.env.TRUST_CF_IP = 'false'
+  process.env.VERCEL = '0'
   const start = Date.now()
   let elapsed = 0
   t.mock.method(Date, 'now', () => start + elapsed)

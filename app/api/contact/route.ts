@@ -1,3 +1,4 @@
+import { isIP } from 'node:net'
 import { contact } from '@/lib/contact'
 import { deliver, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
@@ -44,14 +45,8 @@ export async function POST(req: Request) {
     !['identity', null].includes(req.headers.get('content-encoding'))
   )
     return result('format', 415)
-  if (
-    limited(
-      process.env.TRUST_CF_IP === 'true'
-        ? req.headers.get('cf-connecting-ip') || 'unknown'
-        : 'local',
-    )
-  )
-    return result('limit', 429)
+  const ip = process.env.VERCEL === '1' ? req.headers.get('x-vercel-forwarded-for') : null
+  if (limited(ip && isIP(ip) ? ip : 'local')) return result('limit', 429)
   const maxBytes = 16 * 1024
   if (Number(req.headers.get('content-length')) > maxBytes) return result('large', 413)
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))

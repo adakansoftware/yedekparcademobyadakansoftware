@@ -11,10 +11,7 @@
     "lint": "eslint app components lib tests --max-warnings 0",
     "test": "tsx --conditions=react-server --test tests/*.test.ts",
     "test:e2e": "node tests/e2e.mjs",
-    "test:visual": "node tests/visual.mjs after && node tests/compare.mjs",
-    "cf:build": "opennextjs-cloudflare build",
-    "preview": "pnpm cf:build && opennextjs-cloudflare preview",
-    "deploy": "pnpm cf:build && opennextjs-cloudflare deploy"
+    "test:visual": "node tests/visual.mjs after && node tests/compare.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -28,7 +25,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24",
     "@types/react": "^19",
@@ -42,7 +38,6 @@
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "5.7.3",
-    "wrangler": "^4.177.0"
+    "typescript": "5.7.3"
   }
 }

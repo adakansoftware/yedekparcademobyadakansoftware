@@ -1,9 +1,0 @@
-/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: same-origin
-  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
-/_next/static/*
-  Cache-Control: public,max-age=31536000,immutable
-/images/*
-  Cache-Control: public,max-age=86400,stale-while-revalidate=604800
