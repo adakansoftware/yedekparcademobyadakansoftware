@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Check internal links against a local build, without hitting Vercel.
+    - cron: '17 4 * * 2'
 
 permissions:
   contents: read
