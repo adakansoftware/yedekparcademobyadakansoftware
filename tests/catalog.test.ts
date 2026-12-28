@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { normalize, createSearch, productLink, vehicleLink } from '../lib/search'
+import { normalize, createSearch, productLink, vehicleLink, vehicleYears } from '../lib/search'
 import {
   listings,
   vehicleOptions,
@@ -56,6 +56,57 @@ test('Tüm kategori ve marka çiftleri', () => {
         products.filter((p) => p.category === c.slug && p.brand === b.name),
       )
   assert.equal(find({ kategori: 'yok' }).length, 0)
+})
+test('Araç, model, yıl, kategori ve ürün markası matrisi', t => {
+  const vehicles = [{ arac: '', model: '' }, ...vehicleOptions.flatMap(v =>
+    ['', ...v.models].map(model => ({ arac: v.brand, model })),
+  )]
+  let count = 0
+  for (const { arac, model } of vehicles) {
+    for (const yil of ['', ...vehicleYears]) {
+      const compatible = products.filter(p => (!arac && !yil) || p.fits.some(f =>
+        (!arac || f.brand === arac) && (!model || f.model === model) &&
+        (!yil || (Number(f.from) <= Number(yil) && Number(f.to) >= Number(yil))),
+      ))
+      for (const kategori of ['', ...categories.map(c => c.slug)]) {
+        for (const marka of ['', ...brands.map(b => b.name)]) {
+          const params = new URLSearchParams({ arac, model, yil })
+          if (kategori) params.set('kategori', kategori)
+          if (marka) params.set('marka', marka)
+          const expected = compatible.filter(p =>
+            (!kategori || p.category === kategori) && (!marka || p.brand === marka))
+          assert.deepEqual(searchProducts(params), expected, params.toString())
+          count++
+          for (const p of expected) {
+            for (const parca of [p.name, ...p.oem]) {
+              params.set('parca', parca)
+              assert.ok(searchProducts(params).includes(p), params.toString())
+              count++
+            }
+          }
+        }
+      }
+    }
+  }
+  t.diagnostic(String(count) + ' filtre sorgusu')
+})
+
+test('Kategori ve marka çoklu seçimlerinin tüm alt kümeleri', t => {
+  const subsets = (values: string[]) => values.reduce<string[][]>(
+    (sets, value) => [...sets, ...sets.map(set => [...set, value])], [[]])
+  const groups = subsets(categories.map(c => c.slug))
+  const makes = subsets(brands.map(b => b.name))
+  for (const group of groups) {
+    for (const make of makes) {
+      const params = new URLSearchParams()
+      for (const slug of group) params.append('kategori', slug)
+      for (const name of make) params.append('marka', name)
+      assert.deepEqual(searchProducts(params), products.filter(p =>
+        (!group.length || group.includes(p.category)) && (!make.length || make.includes(p.brand))),
+        params.toString())
+    }
+  }
+  t.diagnostic(String(groups.length * makes.length) + ' çoklu seçim')
 })
 test('Uyumluluk aynı kayıtta olmalı', () => {
   assert.ok(modelsFor('Volkswagen').includes('Golf VII'))
