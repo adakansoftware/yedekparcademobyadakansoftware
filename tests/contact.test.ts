@@ -197,6 +197,32 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     }
     assert.equal(transport.mock.callCount(), before)
   })
+  await t.test('Bekleyen form okumaları sınırlanır ve iptalden sonra kapasite geri döner', async () => {
+    const controllers = Array.from({ length: 65 }, () => new AbortController())
+    let cancelled = 0
+    const requests = controllers.map((controller, index) => {
+      const init = {
+        method: 'POST',
+        signal: controller.signal,
+        duplex: 'half',
+        body: new ReadableStream({ cancel() { cancelled++ } }),
+        headers: {
+          origin: site.origin,
+          'content-type': 'application/json',
+          'idempotency-key': crypto.randomUUID(),
+          'x-vercel-forwarded-for': '198.51.100.' + (index + 1),
+        },
+      }
+      return POST(new Request(site.origin + '/api/contact', init))
+    })
+    for (const controller of controllers) controller.abort()
+    const responses = await Promise.all(requests)
+    assert.equal(responses.filter(response => response.status === 408).length, 64)
+    assert.equal(responses[64].status, 503)
+    assert.equal(responses[64].headers.get('retry-after'), '1')
+    assert.equal(cancelled, 65)
+    assert.equal((await send({})).status, 422)
+  })
   process.env.VERCEL = '0'
   const start = Date.now()
   let elapsed = 0

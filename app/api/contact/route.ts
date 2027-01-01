@@ -9,6 +9,8 @@ const WINDOW_MS = 60_000
 const MAX_ATTEMPTS = 5
 const MAX_BUCKETS = 4096
 const MAX_IN_FLIGHT = 32
+const MAX_BODY_READERS = 64
+let activeReaders = 0
 const BODY_TIMEOUT_MS = 10_000
 const inFlight = new Map<string, { inquiry: Inquiry; delivery: ReturnType<typeof deliver> }>()
 const buckets = new Map<string, { until: number; count: number }>()
@@ -65,7 +67,12 @@ export async function POST(req: Request) {
   if (Number(req.headers.get('content-length')) > maxBytes) return result('large', 413)
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
   if (!key.success || !req.body) return result('invalid', 400)
+  if (activeReaders >= MAX_BODY_READERS) {
+    void req.body.cancel().catch(() => undefined)
+    return result('busy', 503, 1)
+  }
   const reader = req.body.getReader()
+  activeReaders++
   let timedOut = false
   const cancel = () => { void reader.cancel().catch(() => undefined) }
   const timer = setTimeout(() => {
@@ -95,6 +102,7 @@ export async function POST(req: Request) {
     cancel()
     return result('invalid', 400)
   } finally {
+    activeReaders--
     clearTimeout(timer)
     req.signal.removeEventListener('abort', cancel)
     reader.releaseLock()
