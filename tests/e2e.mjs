@@ -70,12 +70,38 @@ try {
       assert.ok(headers['content-security-policy']?.includes(directive), path + ' ' + directive)
     }
   }
+  const titles = new Set()
+  const descriptions = new Set()
+  const shareImages = new Set()
   for (const path of routes) {
     await visit(path)
     assert.match(await p.locator('meta[name="robots"]').first().getAttribute('content'), /noindex/)
     assert.equal(await p.locator('script[type="application/ld+json"]').count(), 0)
     assert.equal(await p.locator('h1').count(), 1, path)
     assert.equal(await p.locator('link[rel=canonical]').count(), 1, path)
+    const canonical = new URL(await p.locator('link[rel=canonical]').getAttribute('href'))
+    assert.equal(canonical.pathname, '/' + path)
+    assert.equal(canonical.search + canonical.hash, '')
+    const meta = selector => p.locator('meta' + selector).getAttribute('content')
+    const title = await p.title()
+    const description = await meta('[name="description"]')
+    assert.ok(title.trim() && !titles.has(title), path)
+    assert.ok(description?.trim() && !descriptions.has(description), path)
+    titles.add(title)
+    descriptions.add(description)
+    assert.equal(await meta('[property="og:title"]'), title)
+    assert.equal(await meta('[property="og:description"]'), description)
+    assert.equal(await meta('[property="og:locale"]'), 'tr_TR')
+    assert.equal(new URL(await meta('[property="og:url"]')).href, canonical.href)
+    const image = new URL(await meta('[property="og:image"]'))
+    assert.equal(image.origin, canonical.origin)
+    assert.equal(await meta('[name="twitter:image"]'), image.href)
+    if (!shareImages.has(image.pathname)) {
+      const result = await p.request.get(url + image.pathname)
+      assert.equal(result.status(), 200)
+      assert.match(result.headers()['content-type'], /^image\//)
+      shareImages.add(image.pathname)
+    }
     for (const href of await p
       .locator('a')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))) {
