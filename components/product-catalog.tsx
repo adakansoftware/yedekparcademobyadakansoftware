@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 import type { Listing } from '@/lib/data'
-import { createSearch, vehicleLink } from '@/lib/search'
+import { catalogParams, createSearch, vehicleLink } from '@/lib/search'
 import {
   ArrowUpDown,
   Check,
@@ -138,18 +138,18 @@ function Filters({
 
 export function ProductCatalog({ products }: { products: Listing[] }) {
   const searchProducts = useMemo(() => createSearch(products), [products])
-  const params = new URLSearchParams(useSearchParams())
+  const params = catalogParams(useSearchParams())
   const selectedCategories = params.getAll('kategori')
   const selectedBrands = params.getAll('marka')
-  const sort = ['name', 'brand'].find((v) => v === params.get('sira')) || 'featured'
-  const page = Math.max(1, Number.parseInt(params.get('sayfa') || '1', 10) || 1)
+  const sort = params.get('sira') || 'featured'
+  const page = Number(params.get('sayfa') || 1)
   const query = ['arac', 'model', 'yil', 'parca']
     .map((k) => params.get(k)?.slice(0, 120))
     .filter(Boolean)
     .join(' · ')
   const inquiry = query ? vehicleLink(params) : whatsappLink()
   function change(key: string, value: string, toggle = false) {
-    const next = new URLSearchParams(window.location.search)
+    const next = catalogParams(new URLSearchParams(window.location.search))
     next.delete('sayfa')
     if (toggle && next.getAll(key).includes(value)) next.delete(key, value)
     else if (toggle) next.append(key, value)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { normalize, createSearch, productLink, vehicleLink, vehicleYears } from '../lib/search'
+import { catalogParams, normalize, createSearch, productLink, vehicleLink, vehicleYears } from '../lib/search'
 import {
   listings,
   vehicleOptions,
@@ -17,6 +17,14 @@ import { contact } from '../lib/contact'
 const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
+
+test('Geçersiz sayfa ve sıralama atılır, yinelenen filtreler tekilleştirilir', () => {
+  for (const sayfa of ['2abc', '2.5', '-1', '0', '9999999999999999999']) {
+    assert.equal(catalogParams(new URLSearchParams({ sayfa })).has('sayfa'), false)
+  }
+  const values = catalogParams(new URLSearchParams('marka=Bosch&marka=Bosch&sira=x&sayfa=2&arac='))
+  assert.deepEqual([...values], [['sayfa', '2'], ['marka', 'Bosch']])
+})
 
 test('Marka ve boşluklu OEM kodu aynı sorguda birlikte aranır', () => {
   for (const product of products) {

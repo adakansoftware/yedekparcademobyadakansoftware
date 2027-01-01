@@ -14,6 +14,23 @@ export function normalize(text: string) {
 const yearNow = new Date().getUTCFullYear()
 export const vehicleYears = Array.from({ length: yearNow - 1979 }, (_, i) => String(yearNow - i))
 
+export function catalogParams(input: URLSearchParams) {
+  const params = new URLSearchParams()
+  for (const key of ['arac', 'model', 'yil', 'parca', 'sira', 'sayfa']) {
+    const value = input.get(key)?.trim()
+    if (!value) continue
+    if (key === 'sayfa' && !/^[1-9]\d{0,8}$/.test(value)) continue
+    if (key === 'sira' && !['name', 'brand'].includes(value)) continue
+    params.set(key, value)
+  }
+  for (const key of ['kategori', 'marka']) {
+    for (const value of new Set(input.getAll(key).map(v => v.trim()).filter(Boolean))) {
+      params.append(key, value)
+    }
+  }
+  return params
+}
+
 // The published catalog is static for the lifetime of the module.
 export function createSearch<T extends Listing>(products: readonly T[]) {
   const searchIndex = products.map((product) => ({
