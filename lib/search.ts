@@ -1,5 +1,5 @@
 import type { Listing } from './data'
-import { getCategory } from './taxonomy'
+import { brands, categories, getCategory } from './taxonomy'
 import { whatsappLink, site } from './site'
 
 export function normalize(text: string) {
@@ -88,6 +88,18 @@ OEM Kodu: ${p.oem.join(', ')}
 Ürün Linki: ${site.origin}/urunler/${p.slug}`)
 }
 export function vehicleLink(params: URLSearchParams) {
+  const selectedBrands = brands.filter(b => params.has('marka', b.name)).map(b => b.name)
+  const selectedCategories = categories.filter(c => params.has('kategori', c.slug)).map(c => c.name)
+  const details = [
+    selectedBrands.length ? 'Ürün Markası: ' + selectedBrands.join(', ') : '',
+    selectedCategories.length ? 'Kategori: ' + selectedCategories.join(', ') : '',
+  ].filter(Boolean)
+  const hasVehicleQuery = ['arac', 'model', 'yil', 'parca'].some(key => params.get(key))
+  if (!hasVehicleQuery) {
+    return details.length
+      ? whatsappLink('Merhaba, aşağıdaki filtrelere uygun yedek parça arıyorum.\n\n' + details.join('\n'))
+      : whatsappLink()
+  }
   const field = (key: string) => {
     // Bound allocation before counting Unicode code points, including surrogate pairs.
     const value = params.get(key)?.slice(0, 240) || '-'
@@ -98,5 +110,5 @@ export function vehicleLink(params: URLSearchParams) {
 Araç Markası: ${field('arac')}
 Model: ${field('model')}
 Model Yılı: ${field('yil')}
-Aradığım Parça: ${field('parca')}`)
+Aradığım Parça: ${field('parca')}${details.length ? '\n' + details.join('\n') : ''}`)
 }

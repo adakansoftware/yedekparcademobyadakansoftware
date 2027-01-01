@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
 import { ProductCard } from '@/components/product-card'
-import { brands, categories, whatsappLink } from '@/lib/taxonomy'
+import { brands, categories } from '@/lib/taxonomy'
 import { btnRed } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
@@ -147,7 +147,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
     .map((k) => params.get(k)?.slice(0, 120))
     .filter(Boolean)
     .join(' · ')
-  const inquiry = query ? vehicleLink(params) : whatsappLink()
+  const inquiry = vehicleLink(params)
   function change(key: string, value: string, toggle = false) {
     const next = catalogParams(new URLSearchParams(window.location.search))
     next.delete('sayfa')

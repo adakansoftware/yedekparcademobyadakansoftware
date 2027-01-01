@@ -18,6 +18,19 @@ const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
 
+test('Katalog talebine yalnızca gerçek kategori ve marka adları eklenir', () => {
+  const params = new URLSearchParams('marka=Bosch&marka=Valeo&marka=uydurma&kategori=fren-sistemleri')
+  for (const arac of ['', 'Volkswagen']) {
+    params.set('arac', arac)
+    const message = new URL(vehicleLink(params)).searchParams.get('text') || ''
+    assert.match(message, /Bosch/)
+    assert.match(message, /Valeo/)
+    assert.match(message, /Kategori: Fren/)
+    assert.doesNotMatch(message, /uydurma/)
+    assert.equal(message.includes('Volkswagen'), Boolean(arac))
+  }
+})
+
 test('Geçersiz sayfa ve sıralama atılır, yinelenen filtreler tekilleştirilir', () => {
   for (const sayfa of ['2abc', '2.5', '-1', '0', '9999999999999999999']) {
     assert.equal(catalogParams(new URLSearchParams({ sayfa })).has('sayfa'), false)
