@@ -186,8 +186,14 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   const limited = await send({})
   assert.equal(limited.status, 429)
   assert.equal(limited.headers.get('retry-after'), '60')
+  elapsed = 30_100
+  assert.equal((await send({})).headers.get('retry-after'), '30')
   elapsed = 59_999
-  assert.equal((await send({})).status, 429)
+  const last = await send({})
+  assert.equal(last.status, 429)
+  assert.equal(last.headers.get('retry-after'), '1')
   elapsed = 60_000
-  assert.equal((await send({})).status, 422)
+  const reset = await send({})
+  assert.equal(reset.status, 422)
+  assert.equal(reset.headers.has('retry-after'), false)
 })

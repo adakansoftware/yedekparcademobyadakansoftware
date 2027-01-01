@@ -12,7 +12,7 @@ const MAX_IN_FLIGHT = 32
 const BODY_TIMEOUT_MS = 10_000
 const inFlight = new Map<string, { inquiry: Inquiry; delivery: ReturnType<typeof deliver> }>()
 const buckets = new Map<string, { until: number; count: number }>()
-function limited(key: string) {
+function retryAfterSeconds(key: string) {
   const now = Date.now()
   // Fixed windows expire in insertion order. Hits never extend a window.
   for (const [id, bucket] of buckets) {
@@ -21,20 +21,23 @@ function limited(key: string) {
   }
   const entry = buckets.get(key)
   if (entry) {
-    if (entry.count >= MAX_ATTEMPTS) return true
+    if (entry.count >= MAX_ATTEMPTS) return Math.ceil((entry.until - now) / 1000)
     entry.count++
-    return false
+    return 0
   }
-  if (buckets.size >= MAX_BUCKETS) return true
+  if (buckets.size >= MAX_BUCKETS) {
+    const oldest = buckets.values().next().value
+    if (oldest) return Math.ceil((oldest.until - now) / 1000)
+  }
   buckets.set(key, { until: now + WINDOW_MS, count: 1 })
-  return false
+  return 0
 }
-const result = (state: string, status: number) =>
+const result = (state: string, status: number, retryAfter?: number) =>
   Response.json({ state }, {
     status,
     headers: {
       'Cache-Control': 'no-store',
-      ...(status === 429 ? { 'Retry-After': '60' } : {}),
+      ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}),
     },
   })
 export async function POST(req: Request) {
@@ -56,7 +59,8 @@ export async function POST(req: Request) {
   )
     return result('format', 415)
   const ip = process.env.VERCEL === '1' ? req.headers.get('x-vercel-forwarded-for') : null
-  if (limited(ip && isIP(ip) ? ip : 'local')) return result('limit', 429)
+  const retryAfter = retryAfterSeconds(ip && isIP(ip) ? ip : 'local')
+  if (retryAfter) return result('limit', 429, retryAfter)
   const maxBytes = 16 * 1024
   if (Number(req.headers.get('content-length')) > maxBytes) return result('large', 413)
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
