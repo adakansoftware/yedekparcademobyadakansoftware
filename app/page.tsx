@@ -13,7 +13,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <VehicleFinder options={vehicleOptions} />
+      <VehicleFinder options={vehicleOptions} initialYear={new Date().getUTCFullYear()} />
       <CategoryGrid />
       <BrandStrip />
       <FeaturedProducts />

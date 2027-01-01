@@ -12,8 +12,9 @@ export function normalize(text: string) {
     .replace(/[^a-z0-9]/g, '')
 }
 
-const yearNow = new Date().getUTCFullYear()
-export const vehicleYears = Array.from({ length: yearNow - 1979 }, (_, i) => String(yearNow - i))
+export function vehicleYears(year: number) {
+  return Array.from({ length: year - 1979 }, (_, i) => String(year - i))
+}
 
 export function catalogParams(input: URLSearchParams) {
   const params = new URLSearchParams()

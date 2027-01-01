@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import axe from 'axe-core'
 import fs from 'node:fs'
-const url = 'http://127.0.0.1:3141'
+const url = 'http://127.0.0.1:' + (process.env.TEST_PORT || '3141')
 const routes = publicRoutes
 const browser = await chromium.launch({ channel: 'chrome' })
 const errors = [],
@@ -23,6 +23,13 @@ try {
   assert.equal(new URL(noScript.url()).searchParams.get('parca'), 'fren')
   assert.ok(await noScript.locator('article').count() > 0)
   await noScript.close()
+  const rollover = await browser.newPage()
+  rollover.on('pageerror', error => errors.push(error.message))
+  const nextYear = new Date().getUTCFullYear() + 1
+  await rollover.clock.setFixedTime(new Date(Date.UTC(nextYear, 0, 2)))
+  await rollover.goto(url, { waitUntil: 'networkidle' })
+  assert.equal(await rollover.locator('#model-yili option').nth(1).innerText(), String(nextYear))
+  await rollover.close()
   const carousel = await browser.newPage({ reducedMotion: 'no-preference' })
   await carousel.clock.install()
   await carousel.goto(url, { waitUntil: 'networkidle' })

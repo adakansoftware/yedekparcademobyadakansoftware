@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { CarFront, ChevronDown, Search } from 'lucide-react'
 import { vehicleYears } from '@/lib/search'
@@ -28,7 +28,14 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 const selectClass =
   'w-full cursor-pointer appearance-none bg-transparent pr-7 text-[15px] font-medium text-carbon focus:outline-none'
 
-export function VehicleFinder({ options }: { options: { brand: string; models: string[] }[] }) {
+const subscribe = () => () => {}
+
+export function VehicleFinder({ options, initialYear }: {
+  options: { brand: string; models: string[] }[]
+  initialYear: number
+}) {
+  const year = useSyncExternalStore(subscribe,
+    () => Math.max(initialYear, new Date().getUTCFullYear()), () => initialYear)
   const router = useRouter()
   const [brand, setBrand] = useState('')
 
@@ -104,7 +111,7 @@ export function VehicleFinder({ options }: { options: { brand: string; models: s
             <Field id="model-yili" label="Model Yılı">
               <select id="model-yili" name="yil" defaultValue="" className={selectClass}>
                 <option value="">Seçiniz</option>
-                {vehicleYears.map((year) => (
+                {vehicleYears(year).map((year) => (
                   <option key={year}>{year}</option>
                 ))}
               </select>

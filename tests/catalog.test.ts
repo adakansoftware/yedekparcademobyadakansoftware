@@ -94,7 +94,7 @@ test('Araç, model, yıl, kategori ve ürün markası matrisi', t => {
   )]
   let count = 0
   for (const { arac, model } of vehicles) {
-    for (const yil of ['', ...vehicleYears]) {
+    for (const yil of ['', ...vehicleYears(new Date().getUTCFullYear())]) {
       const compatible = products.filter(p => (!arac && !yil) || p.fits.some(f =>
         (!arac || f.brand === arac) && (!model || modelLabel(f) === model) &&
         (!yil || (Number(f.from) <= Number(yil) && Number(f.to) >= Number(yil))),
