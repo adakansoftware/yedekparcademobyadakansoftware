@@ -49,7 +49,9 @@ export function Hero() {
     return () => clearTimeout(id)
   }, [])
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const paused = hovered || focused
 
   const goTo = useCallback((index: number) => {
     setActive((index + slides.length) % slides.length)
@@ -99,10 +101,12 @@ export function Hero() {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - point.y))
           goTo(active + (dx < 0 ? 1 : -1))
       }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
     >
       {/* Slide imagery */}
       <div className="absolute inset-0">

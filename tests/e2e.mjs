@@ -23,6 +23,24 @@ try {
   assert.equal(new URL(noScript.url()).searchParams.get('parca'), 'fren')
   assert.ok(await noScript.locator('article').count() > 0)
   await noScript.close()
+  const carousel = await browser.newPage({ reducedMotion: 'no-preference' })
+  await carousel.clock.install()
+  await carousel.goto(url, { waitUntil: 'networkidle' })
+  const nextSlide = carousel.getByLabel('Sonraki slayt')
+  await nextSlide.hover()
+  await nextSlide.focus()
+  await carousel.mouse.move(2, 2)
+  const currentSlide = carousel.locator('main button[aria-current=true]')
+  const initialSlide = await currentSlide.getAttribute('aria-label')
+  await carousel.clock.fastForward(8000)
+  assert.equal(await currentSlide.getAttribute('aria-label'), initialSlide)
+  await carousel.locator('#marka-secin').focus()
+  await carousel.clock.runFor(100)
+  await carousel.clock.fastForward(8000)
+  await carousel.waitForFunction(label =>
+    document.querySelector('main button[aria-current=true]')?.getAttribute('aria-label') !== label,
+    initialSlide, { timeout: 3000 })
+  await carousel.close()
   // Cold mobile visit, before any navigation warms the browser cache.
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
