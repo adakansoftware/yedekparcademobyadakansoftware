@@ -21,6 +21,14 @@ import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 6
 
+function QueryFields({ omit }: { omit: string[] }) {
+  const input = useSearchParams()
+  const fields = [...catalogParams(input), ...trackingParams(input)]
+  return fields.map(([name, value], index) => omit.includes(name) ? null : (
+    <input key={index} type="hidden" name={name} value={value} />
+  ))
+}
+
 type FiltersProps = {
   counts: ReturnType<typeof filterCounts>
   selectedCategories: string[]
@@ -41,7 +49,8 @@ function Filters({
   const hasActive = catalogParams(useSearchParams()).size > 0
 
   return (
-    <div>
+    <form action="/urunler" method="get">
+      <QueryFields omit={['marka', 'kategori', 'sayfa']} />
       <div className="border-b border-line pb-5">
         <h3 className="font-display text-[15px] font-bold uppercase tracking-[0.16em] text-carbon">
           Kategoriler
@@ -59,6 +68,8 @@ function Filters({
                   <input
                     type="checkbox"
                     checked={checked}
+                    name="kategori"
+                    value={category.slug}
                     onChange={() => onToggleCategory(category.slug)}
                     className="peer sr-only"
                   />
@@ -98,6 +109,8 @@ function Filters({
                   <input
                     type="checkbox"
                     checked={checked}
+                    name="marka"
+                    value={brand.name}
                     onChange={() => onToggleBrand(brand.name)}
                     className="peer sr-only"
                   />
@@ -120,6 +133,7 @@ function Filters({
         </div>
       </div>
 
+      <noscript><button className={btnRed} type="submit">Filtrele</button></noscript>
       <div className="pt-5">
         <button
           type="button"
@@ -131,7 +145,7 @@ function Filters({
           Filtreleri Temizle
         </button>
       </div>
-    </div>
+    </form>
   )
 }
 
@@ -277,7 +291,8 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
             ürün listeleniyor
           </p>
 
-          <div className="flex items-center gap-2.5">
+          <form action="/urunler" method="get" className="flex items-center gap-2.5">
+            <QueryFields omit={['sira', 'sayfa']} />
             <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <label htmlFor="siralama" className="sr-only">
               Sıralama
@@ -285,6 +300,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
             <div className="relative">
               <select
                 id="siralama"
+                name="sira"
                 value={sort}
                 onChange={(event) => {
                   change('sira', event.target.value)
@@ -300,7 +316,8 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
                 aria-hidden="true"
               />
             </div>
-          </div>
+            <noscript><button type="submit">Sırala</button></noscript>
+          </form>
         </div>
 
         {/* Product grid */}
@@ -344,10 +361,15 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
             <p className="text-[12.5px] text-muted-foreground">
               Sayfa {currentPage} / {pageCount}
             </p>
-            <div className="flex items-center gap-1.5">
+            <form action="/urunler" method="get" className="flex items-center gap-1.5"
+              onSubmit={event => {
+                event.preventDefault()
+                const button = (event.nativeEvent as SubmitEvent).submitter
+                if (button instanceof HTMLButtonElement) setPage(Number(button.value))
+              }}>
+              <QueryFields omit={['sayfa']} />
               <button
-                type="button"
-                onClick={() => setPage(Math.max(1, currentPage - 1))}
+                type="submit" name="sayfa" value={currentPage - 1}
                 disabled={currentPage === 1}
                 aria-label="Önceki sayfa"
                 className="inline-flex size-10 items-center justify-center border border-line bg-card text-carbon transition-colors hover:border-carbon disabled:cursor-default disabled:opacity-40"
@@ -357,8 +379,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
               {Array.from({ length: pageCount }).map((_, index) => (
                 <button
                   key={index}
-                  type="button"
-                  onClick={() => setPage(index + 1)}
+                  type="submit" name="sayfa" value={index + 1}
                   aria-label={`${index + 1}. sayfa`}
                   aria-current={currentPage === index + 1 ? 'page' : undefined}
                   className={cn(
@@ -372,15 +393,14 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
                 </button>
               ))}
               <button
-                type="button"
-                onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
+                type="submit" name="sayfa" value={currentPage + 1}
                 disabled={currentPage === pageCount}
                 aria-label="Sonraki sayfa"
                 className="inline-flex size-10 items-center justify-center border border-line bg-card text-carbon transition-colors hover:border-carbon disabled:cursor-default disabled:opacity-40"
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
               </button>
-            </div>
+            </form>
           </nav>
         ) : null}
       </div>

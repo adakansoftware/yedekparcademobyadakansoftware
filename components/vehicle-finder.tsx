@@ -36,6 +36,7 @@ export function VehicleFinder({ options, initialYear }: {
 }) {
   const year = useSyncExternalStore(subscribe,
     () => Math.max(initialYear, new Date().getUTCFullYear()), () => initialYear)
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
   const router = useRouter()
   const [brand, setBrand] = useState('')
 
@@ -96,12 +97,17 @@ export function VehicleFinder({ options, initialYear }: {
               <select
                 id="model-secin"
                 key={brand}
-                disabled={!brand}
+                disabled={hydrated && !brand}
                 name="model"
                 defaultValue=""
                 className={selectClass}
               >
                 <option value="">Seçiniz</option>
+                {!hydrated && options.map(group => (
+                  <optgroup key={group.brand} label={group.brand}>
+                    {group.models.map(model => <option key={model}>{model}</option>)}
+                  </optgroup>
+                ))}
                 {(options.find((v) => v.brand === brand)?.models || []).map((model) => (
                   <option key={model}>{model}</option>
                 ))}
