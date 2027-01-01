@@ -14,11 +14,24 @@ import {
 import { validateOrigin, whatsappLink } from '../lib/site'
 import { contact } from '../lib/contact'
 import { modelLabel } from '../lib/vehicle'
+import { catalog } from '../lib/catalog'
+import { catalogSchema } from '../lib/catalog-schema'
 import { filterCounts } from '../lib/search'
 
 const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
+
+test('Yayımdan önce hatalı katalog kayıtları reddedilir', () => {
+  const item = catalog[0]
+  for (const invalid of [
+    { category: 'bilinmeyen' }, { brand: 'bilinmeyen' }, { slug: 'a/b' },
+    { gallery: [] }, { image: '/images/../x.webp' }, { related: [item.id] },
+    { fits: [{ brand: 'A', model: 'B', from: 2020 }] },
+    { fits: [{ brand: 'A', model: 'B', from: 2020, to: 2019 }] },
+  ]) assert.equal(catalogSchema.safeParse([{ ...item, ...invalid }]).success, false)
+  assert.equal(catalogSchema.safeParse([item, item]).success, false)
+})
 
 test('Katalog URL değerleri harf büyüklüğünden bağımsızdır', () => {
   const params = catalogParams(new URLSearchParams('marka=bosch&marka=YOK&arac=volkswagen&model=golf+vii'))

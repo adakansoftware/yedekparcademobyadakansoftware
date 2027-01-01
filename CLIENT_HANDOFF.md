@@ -12,7 +12,7 @@
 
 `lib/taxonomy.ts` içindeki categories ve brands listelerinde benzersiz kategori slug'ı ve tutarlı marka adı kullanın. Silmeden önce bağlı ürünleri güncelleyin. Navigasyon, kartlar ve filtreler bu listeleri kullanır.
 
-- `lib/data.ts` içindeki catalog dizisinde mevcut bir kaydı örnek alın. Benzersiz kalıcı id ve küçük harfli, tireli slug kullanın. Eski bağlantıların bozulmaması için yayımlanan slug'ı koruyun.
+- `lib/catalog.ts` içindeki catalog dizisinde mevcut bir kaydı örnek alın. Benzersiz kalıcı id ve küçük harfli, tireli slug kullanın. Eski bağlantıların bozulmaması için yayımlanan slug'ı koruyun.
 - name, summary, brand, category, oem ve specs alanlarını üretici belgesine göre doldurun. İsteğe bağlı alanlar manufacturerRef, subcategory, tag, related (ürün kimlikleri) ve seo (title ve description) şeklindedir.
 - fits içinde her araç için brand ve model belirtin. Yıl aralığı belgelenmişse from ve to değerlerini birlikte yazın. Sınırlar dahildir. Yılı bilinmeyen eşleşmeler yıl filtresinde gösterilmez. Genel uyumluluk notlarını notes dizisine girin. Model seçenekleri kendiliğinden üretilir.
 - Görselleri lisans kontrolü sonrasında `public/images` içine WebP olarak ekleyin. Mevcut en boy oranını, kadrajı ve çözünürlüğü koruyun. image kart yoludur. gallery en az bir src ve alt çiftinden oluşur. Dosya değişince yeni ad kullanın.
