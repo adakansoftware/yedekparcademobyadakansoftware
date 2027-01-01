@@ -1,6 +1,6 @@
 'use client'
 
-import { contact } from '@/lib/contact'
+import { contact, clientTimeoutMs, contactFailure } from '@/lib/contact'
 import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { CircleCheck, Phone, Send } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
@@ -46,7 +46,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': requestKey.current },
         body: JSON.stringify(values),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(clientTimeoutMs),
       })
       const { state } = await response.json()
       if (
@@ -56,11 +56,9 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
       ) {
         setSent(state)
         requestKey.current = ''
-      } else if (response.status === 429)
-        setError('Çok fazla deneme yaptınız. Bir dakika sonra tekrar deneyin.')
-      else throw new Error()
+      } else setError(contactFailure(response.status, response.headers.get('retry-after')))
     } catch {
-      setError('Teslimat doğrulanamadı. Tekrar deneyin veya WhatsApp ile ulaşın.')
+      setError(contactFailure(0, null))
     } finally {
       setBusy(false)
       submitting.current = false

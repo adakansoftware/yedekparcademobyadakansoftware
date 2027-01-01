@@ -1,5 +1,21 @@
 import { z } from 'zod'
 
+export const contactTimeouts = { upload: 10_000, delivery: 8_000, receipt: 3_000 }
+export const clientTimeoutMs = Object.values(contactTimeouts).reduce((a, b) => a + b, 5_000)
+
+export function contactFailure(status: number, retryAfter: string | null) {
+  if (status === 429 || status === 503) {
+    const seconds = Number(retryAfter)
+    const reason = status === 429 ? 'Çok fazla deneme yaptınız.' : 'Hizmet şu anda meşgul.'
+    if (Number.isInteger(seconds) && seconds > 0 && seconds <= 3600)
+      return reason + ' ' + seconds + ' saniye sonra tekrar deneyin.'
+    return reason + ' Lütfen daha sonra tekrar deneyin.'
+  }
+  if (status === 408) return 'İstek zaman aşımına uğradı. Lütfen tekrar deneyin.'
+  if (status === 422) return 'Lütfen form bilgilerini kontrol edin.'
+  return 'Teslimat doğrulanamadı. Tekrar deneyin veya WhatsApp ile ulaşın.'
+}
+
 export const contact = z
   .object({
     ad: z

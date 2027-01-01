@@ -1,6 +1,6 @@
 import { isIP } from 'node:net'
 import { isDeepStrictEqual } from 'node:util'
-import { contact, type Inquiry } from '@/lib/contact'
+import { contact, contactTimeouts, type Inquiry } from '@/lib/contact'
 import { deliver, MailRateLimit, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
 import { reportIncident } from '@/lib/incidents'
@@ -12,7 +12,6 @@ const MAX_BUCKETS = 4096
 const MAX_IN_FLIGHT = 32
 const MAX_BODY_READERS = 64
 let activeReaders = 0
-const BODY_TIMEOUT_MS = 10_000
 const inFlight = new Map<string, { inquiry: Inquiry; delivery: ReturnType<typeof deliver> }>()
 const buckets = new Map<string, { until: number; count: number }>()
 function retryAfterSeconds(key: string) {
@@ -80,7 +79,7 @@ export async function POST(req: Request) {
   const timer = setTimeout(() => {
     timedOut = true
     cancel()
-  }, BODY_TIMEOUT_MS)
+  }, contactTimeouts.upload)
   req.signal.addEventListener('abort', cancel, { once: true })
   if (req.signal.aborted) cancel()
   let length = 0,

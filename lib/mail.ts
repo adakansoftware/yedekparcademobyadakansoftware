@@ -1,6 +1,6 @@
 import 'server-only'
 import { z } from 'zod'
-import type { Inquiry } from './contact'
+import { contactTimeouts, type Inquiry } from './contact'
 import { isVerifiedProduction } from './deployment'
 import { reportIncident } from './incidents'
 
@@ -52,7 +52,7 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
       reply_to: data.eposta || undefined,
       text: [data.ad, data.telefon, data.eposta, data.konu, data.mesaj].join('\n'),
     }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(contactTimeouts.delivery),
   })
   if (!response.ok) {
     if (response.status === 429) pauseDelivery(response)
@@ -68,7 +68,7 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
       headers: { Authorization },
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(contactTimeouts.receipt),
     })
     if (!status.ok) {
       if (status.status === 429) pauseDelivery(status)

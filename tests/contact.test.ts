@@ -2,6 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { POST } from '../app/api/contact/route'
 import { site } from '../lib/site'
+import { clientTimeoutMs, contactFailure, contactTimeouts } from '../lib/contact'
+
+test('Form süresi ve yeniden deneme mesajları sunucu ile tutarlı', () => {
+  assert.ok(clientTimeoutMs > contactTimeouts.upload + contactTimeouts.delivery + contactTimeouts.receipt)
+  assert.match(contactFailure(429, '7'), /7 saniye/)
+  assert.match(contactFailure(503, '12'), /12 saniye/)
+  assert.doesNotMatch(contactFailure(503, 'invalid'), /invalid/)
+  assert.match(contactFailure(0, null), /doğrulanamadı/)
+})
 
 const body = {
   ad: 'Test ad',
