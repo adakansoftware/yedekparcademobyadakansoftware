@@ -1,11 +1,14 @@
 import { PNG } from 'pngjs'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const files = fs.readdirSync('.qa/reference').filter((f) => f.endsWith('.png'))
-assert.ok(files.length)
+const baseline = process.env.VISUAL_BASELINE || 'reference'
+assert.ok(['reference', 'review-latest'].includes(baseline))
+const files = fs.readdirSync('.qa/' + baseline).filter((f) => f.endsWith('.png'))
+assert.equal(files.length, 132, 'Eksik referans görüntüsü')
+console.log('Görsel referans', baseline)
 let changed = 0
 for (const name of files) {
-  const images = ['reference', 'after'].map((d) => fs.readFileSync('.qa/' + d + '/' + name))
+  const images = [baseline, 'after'].map((d) => fs.readFileSync('.qa/' + d + '/' + name))
   if (images[0].equals(images[1])) continue
   const [a, b] = images.map((buffer) => PNG.sync.read(buffer))
   if (a.width !== b.width || a.height !== b.height) {

@@ -1,5 +1,11 @@
 # Vercel dağıtımı
 
+## Olay takibi ve geri dönüş
+
+Sunucu günlüklerinde `service=adakan` alanına göre filtreleyin. `server_error` beklenmeyen sunucu hatası, `contact_capacity` okuma veya gönderim sınırı, `mail_configuration` eksik e-posta ayarı, `mail_limit` sağlayıcı kotası, `mail_failure` başarısız gönderim veya teslimat anlamına gelir. Her kod için süreç başına dakikada en fazla bir kayıt yazılır. Bu kayıtları talep sayısı olarak yorumlamayın. Harici alarm bağlı değildir.
+
+Form sınırları sunucu örneği başına 64 etkin okuma, 32 eşzamanlı gönderim ve kaynak başına dakikada 5 denemedir. Dağıtık sayaç yoktur. Demo ve önizleme ortamlarında gerçek gönderimi açmayın. Üretim sorunu halinde ilgili commit'i ve son başarılı sürümü kaydedin. Gerekirse Vercel üzerinden önceki doğrulanmış sürüme dönün. Ana sayfa, ürün detayı, iletişim formu modu ve robots.txt değerlerini kontrol edin. GitHub'da sorunlu değişikliği geri alan ayrı bir commit hazırlayın. Teslimatı belirsiz talepleri sağlayıcıdan doğrulamadan yeniden göndermeyin.
+
 [Proje paneli](https://vercel.com/adakansoftwares-projects/yedekparcademobyadakansoftware) · [Demo](https://yedekparcademobyadakansoftware.vercel.app)
 
 GitHub deposu adakansoftware/yedekparcademobyadakansoftware, üretim dalı main. Proje kökünde Next.js ön ayarı, Node 24, pnpm 11.25.0 ve kilit dosyasını kullanın. Derleme komutu `pnpm build`. Vercel Git entegrasyonu bağlıyken her push sonrasında Deployments ekranında commit ve Ready durumunu doğrulayın. Otomatik dağıtım başlamazsa Git entegrasyonunu ve commit yazarının proje erişimini kontrol edin. Geri dönüş için önceki doğrulanmış dağıtımı seçin.
