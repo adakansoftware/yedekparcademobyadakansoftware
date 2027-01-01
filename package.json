@@ -12,6 +12,7 @@
     "test": "tsx --conditions=react-server --test tests/*.test.ts",
     "test:e2e": "node --conditions=react-server --import tsx tests/e2e.mjs",
     "test:mobile": "node --conditions=react-server --import tsx tests/mobile.mjs",
+    "test:memory": "node tests/memory.mjs",
     "test:visual": "node --conditions=react-server --import tsx tests/visual.mjs after && node tests/compare.mjs"
   },
   "dependencies": {
