@@ -49,6 +49,11 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   })
   assert.equal((await send(body, 'https://example.invalid')).status, 403)
   assert.equal((await send({ ...body, website: 'trap' })).status, 422)
+  for (const invalid of [{ ad: 'Ali\u0000Can' }, { konu: 'Parça\nBaşka satır' },
+    { konu: 'Bir\u2028İki' }, { mesaj: 'Bozuk\ud800' }]) {
+    assert.equal((await send({ ...body, ...invalid })).status, 422)
+  }
+  assert.equal((await send({ ...body, mesaj: 'Yağ filtresi\nAracım için 🚗' })).status, 503)
   assert.equal((await send({ ...body, mesaj: 'a'.repeat(17000) })).status, 413)
   assert.equal((await send(body)).status, 503)
   assert.equal(transport.mock.callCount(), 0)

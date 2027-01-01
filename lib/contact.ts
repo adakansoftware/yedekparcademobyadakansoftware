@@ -16,6 +16,11 @@ export function contactFailure(status: number, retryAfter: string | null) {
   return 'Teslimat doğrulanamadı. Tekrar deneyin veya WhatsApp ile ulaşın.'
 }
 
+// Single-line fields are also used as separate lines in the plain-text email.
+const singleLine = /^[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}]*$/u
+const messageText = (value: string) =>
+  !/[\p{Cc}\p{Cs}]/u.test(value.replace(/[\r\n\t]/g, ''))
+
 export const contact = z
   .object({
     ad: z
@@ -23,7 +28,7 @@ export const contact = z
       .trim()
       .min(2, 'Adınızı ve soyadınızı yazın.')
       .max(100, 'Ad en fazla 100 karakter olabilir.')
-      .regex(/^[^\r\n]+$/, 'Geçerli bir ad yazın.'),
+      .regex(singleLine, 'Geçerli bir ad yazın.'),
     telefon: z
       .string()
       .trim()
@@ -40,12 +45,14 @@ export const contact = z
       .trim()
       .max(254, 'E-posta adresi çok uzun.')
       .pipe(z.email('Geçerli bir e-posta adresi yazın.').or(z.literal(''))),
-    konu: z.string().trim().max(120, 'Konu en fazla 120 karakter olabilir.'),
+    konu: z.string().trim().max(120, 'Konu en fazla 120 karakter olabilir.')
+      .regex(singleLine, 'Konuyu tek satırda yazın.'),
     mesaj: z
       .string()
       .trim()
       .min(5, 'En az 5 karakterlik bir mesaj yazın.')
-      .max(2000, 'Mesaj en fazla 2000 karakter olabilir.'),
+      .max(2000, 'Mesaj en fazla 2000 karakter olabilir.')
+      .refine(messageText, 'Mesajınız geçersiz karakter içeriyor.'),
     website: z.literal(''),
   })
   .strict()
