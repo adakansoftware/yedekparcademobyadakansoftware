@@ -1,7 +1,7 @@
 'use client'
 
 import { contact } from '@/lib/contact'
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { CircleCheck, Phone, Send } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons'
 import { site, whatsappLink } from '@/lib/taxonomy'
@@ -12,7 +12,10 @@ const fieldClass =
 const labelClass =
   'block text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground'
 
+const subscribe = () => () => {}
+
 export function ContactForm({ enabled }: { enabled: boolean }) {
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
   const [sent, setSent] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -20,7 +23,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
   const submitting = useRef(false)
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current) return
+    if (!hydrated || submitting.current) return
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
     const parsed = contact.safeParse(values)
@@ -123,7 +126,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         <input
           id="ad-soyad"
           name="ad"
-          readOnly={busy}
+          disabled={!hydrated} readOnly={busy}
           maxLength={100}
           aria-describedby={error ? 'form-error' : undefined}
           type="text"
@@ -141,7 +144,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         <input
           id="telefon"
           name="telefon"
-          readOnly={busy}
+          disabled={!hydrated} readOnly={busy}
           maxLength={30}
           aria-describedby={error ? 'form-error' : undefined}
           type="tel"
@@ -159,7 +162,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         <input
           id="eposta"
           name="eposta"
-          readOnly={busy}
+          disabled={!hydrated} readOnly={busy}
           maxLength={254}
           aria-describedby={error ? 'form-error' : undefined}
           type="email"
@@ -176,7 +179,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         <input
           id="konu"
           name="konu"
-          readOnly={busy}
+          disabled={!hydrated} readOnly={busy}
           maxLength={120}
           aria-describedby={error ? 'form-error' : undefined}
           type="text"
@@ -192,7 +195,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
         <textarea
           id="mesaj"
           name="mesaj"
-          readOnly={busy}
+          disabled={!hydrated} readOnly={busy}
           maxLength={2000}
           aria-describedby={error ? 'form-error' : undefined}
           rows={5}
@@ -203,7 +206,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
       </div>
 
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <button disabled={busy} type="submit" className={btnRed}>
+        <button disabled={!hydrated || busy} type="submit" className={btnRed}>
           {busy ? 'Gönderiliyor…' : enabled ? 'Mesajı Gönder' : 'Mesajı Hazırla'}
           <Send className="size-[17px]" aria-hidden="true" />
         </button>

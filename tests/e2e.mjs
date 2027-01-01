@@ -10,6 +10,11 @@ const errors = [],
   links = new Set(),
   issues = {}
 try {
+  const noScript = await browser.newPage({ javaScriptEnabled: false })
+  await noScript.goto(url + '/iletisim')
+  assert.ok(await noScript.locator('form button').isDisabled())
+  assert.equal(await noScript.locator('form :is(input, textarea):enabled:not([hidden])').count(), 0)
+  await noScript.close()
   // Cold mobile visit, before any navigation warms the browser cache.
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
