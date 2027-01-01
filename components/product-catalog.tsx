@@ -35,7 +35,6 @@ type FiltersProps = {
   selectedBrands: string[]
   onToggleCategory: (slug: string) => void
   onToggleBrand: (name: string) => void
-  onClear: () => void
 }
 
 function Filters({
@@ -44,7 +43,6 @@ function Filters({
   selectedBrands,
   onToggleCategory,
   onToggleBrand,
-  onClear,
 }: FiltersProps) {
   const hasActive = catalogParams(useSearchParams()).size > 0
 
@@ -136,8 +134,8 @@ function Filters({
       <noscript><button className={btnRed} type="submit">Filtrele</button></noscript>
       <div className="pt-5">
         <button
-          type="button"
-          onClick={onClear}
+          type="submit"
+          form="clear-catalog"
           disabled={!hasActive}
           className="inline-flex items-center gap-2 font-display text-[13.5px] font-bold uppercase tracking-[0.12em] text-carbon transition-colors hover:text-racing disabled:cursor-default disabled:text-metallic"
         >
@@ -204,6 +202,14 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-12">
+      <form hidden id="clear-catalog" action="/urunler" method="get"
+        onSubmit={event => { event.preventDefault(); clearFilters() }}>
+        <QueryFields omit={['marka', 'kategori', 'parca', 'model', 'arac', 'yil', 'sayfa', 'sira']} />
+      </form>
+      <form hidden id="clear-search" action="/urunler" method="get"
+        onSubmit={event => { event.preventDefault(); clearSearch() }}>
+        <QueryFields omit={['parca', 'model', 'arac', 'yil', 'sayfa']} />
+      </form>
       <aside className="hidden lg:block">
         <div className="sticky top-28">
           <div className="border border-line bg-card p-5">
@@ -213,7 +219,6 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}
               onToggleBrand={toggleBrand}
-              onClear={clearFilters}
             />
           </div>
 
@@ -263,7 +268,6 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}
               onToggleBrand={toggleBrand}
-              onClear={clearFilters}
             />
           </div>
         </details>
@@ -271,7 +275,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
         {query && (
           <p className="mb-4 break-words text-sm">
             {query}{' '}
-            <button type="button" className="ml-2 underline" onClick={clearSearch}>
+            <button type="submit" form="clear-search" className="ml-2 underline">
               Aramayı temizle
             </button>
             {params.has('yil') && (
@@ -338,8 +342,8 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
-                type="button"
-                onClick={clearFilters}
+                type="submit"
+                form="clear-catalog"
                 className="inline-flex h-11 items-center justify-center border border-carbon px-5 font-display text-[14px] font-bold uppercase tracking-[0.1em] text-carbon transition-colors hover:bg-carbon hover:text-industrial"
               >
                 Filtreleri Temizle
@@ -364,7 +368,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
             <form action="/urunler" method="get" className="flex items-center gap-1.5"
               onSubmit={event => {
                 event.preventDefault()
-                const button = (event.nativeEvent as SubmitEvent).submitter
+                const button = event.nativeEvent instanceof SubmitEvent && event.nativeEvent.submitter
                 if (button instanceof HTMLButtonElement) setPage(Number(button.value))
               }}>
               <QueryFields omit={['sayfa']} />
