@@ -1,19 +1,14 @@
 import 'server-only'
 import { z } from 'zod'
 import type { Inquiry } from './contact'
-import { site } from './site'
+import { isVerifiedProduction } from './deployment'
 const settings = z.object({
   RESEND_API_KEY: z.string().trim().min(10).max(512).regex(/^[!-~]+$/),
   CONTACT_FROM: z.email(),
   CONTACT_TO: z.email(),
 })
 export function mailSettings() {
-  if (
-    process.env.CONTACT_ENABLED !== 'true' ||
-    (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'production') ||
-    process.env.NEXT_PUBLIC_ENVIRONMENT !== 'production' ||
-    !site.verified
-  ) return undefined
+  if (process.env.CONTACT_ENABLED !== 'true' || !isVerifiedProduction()) return undefined
   return settings.safeParse({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_FROM: process.env.CONTACT_FROM,

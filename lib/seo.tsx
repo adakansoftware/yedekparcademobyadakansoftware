@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { site } from './site'
+import { canIndex } from './deployment'
 import type { Product } from './data'
 
 export function metadataFor(
@@ -12,11 +13,12 @@ export function metadataFor(
   const title =
     path === '/' ? site.name + ' | ' + site.slogan.slice(0, -1) : label + ' | ' + site.name
   const url = site.origin + path
+  const indexable = canIndex()
   return {
     title,
     description,
     alternates: { canonical: url },
-    robots: { index: site.indexable && !filtered, follow: site.indexable },
+    robots: { index: indexable && !filtered, follow: indexable },
     openGraph: {
       title,
       description,

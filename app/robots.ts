@@ -1,9 +1,11 @@
 import { site } from '@/lib/site'
+import { canIndex } from '@/lib/deployment'
 export default function robots() {
+  const indexable = canIndex()
   return {
-    rules: site.indexable
+    rules: indexable
       ? { userAgent: '*', allow: '/', disallow: '/api/' }
       : { userAgent: '*', disallow: '/' },
-    sitemap: site.indexable ? site.origin + '/sitemap.xml' : undefined,
+    sitemap: indexable ? site.origin + '/sitemap.xml' : undefined,
   }
 }

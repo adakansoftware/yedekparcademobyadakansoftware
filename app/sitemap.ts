@@ -1,7 +1,8 @@
 import { site } from '@/lib/site'
+import { canIndex } from '@/lib/deployment'
 import { products, mainNav } from '@/lib/data'
 export default function sitemap() {
-  return site.indexable
+  return canIndex()
     ? [
         ...new Set([
           ...mainNav.map((n) => n.href),

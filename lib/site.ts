@@ -22,10 +22,6 @@ export const site = {
   origin,
   verified,
   domain: new URL(origin).hostname,
-  indexable:
-    verified &&
-    process.env.NEXT_PUBLIC_ENVIRONMENT === 'production' &&
-    process.env.NEXT_PUBLIC_INDEXING === 'true',
   legalName: '',
   logo: '/icon.svg',
   whatsapp: '902120000000',
