@@ -223,6 +223,32 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     assert.equal(cancelled, 65)
     assert.equal((await send({})).status, 422)
   })
+  await t.test('Sağlayıcı kota süresince yeni gönderim yapılmaz', async context => {
+    let now = Date.now()
+    context.mock.method(Date, 'now', () => now)
+    let calls = 0
+    transport.mock.mockImplementation(async (_url: unknown, options?: RequestInit) => {
+      calls++
+      if (calls === 1) return new Response(null, { status: 429, headers: { 'Retry-After': '12' } })
+      if (options?.method === 'POST') return Response.json({ id })
+      if (calls === 3) return new Response(null, {
+        status: 429, headers: { 'Retry-After': new Date(now + 5000).toUTCString() },
+      })
+      return Response.json({ id, last_event: 'delivered' })
+    })
+    const first = await send(body)
+    assert.equal(first.status, 503)
+    assert.equal(first.headers.get('retry-after'), '12')
+    now += 11001
+    assert.equal((await send(body)).headers.get('retry-after'), '1')
+    assert.equal(calls, 1)
+    now += 999
+    assert.equal((await send(body)).status, 202)
+    assert.equal((await send(body)).headers.get('retry-after'), '5')
+    assert.equal(calls, 3)
+    now += 5000
+    assert.equal((await send(body)).status, 200)
+  })
   process.env.VERCEL = '0'
   const start = Date.now()
   let elapsed = 0

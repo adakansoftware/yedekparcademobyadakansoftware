@@ -1,7 +1,7 @@
 import { isIP } from 'node:net'
 import { isDeepStrictEqual } from 'node:util'
 import { contact, type Inquiry } from '@/lib/contact'
-import { deliver, mailSettings } from '@/lib/mail'
+import { deliver, MailRateLimit, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
 import { z } from 'zod'
 
@@ -120,7 +120,8 @@ export async function POST(req: Request) {
   try {
     const state = await delivery
     return result(state, state === 'delivered' ? 200 : state === 'pending' ? 202 : 502)
-  } catch {
+  } catch (error) {
+    if (error instanceof MailRateLimit) return result('busy', 503, error.seconds)
     return result('failed', 502)
   } finally {
     if (!existing) inFlight.delete(key.data)
