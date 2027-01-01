@@ -146,12 +146,46 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     assert.equal(responses.filter(r => r.status === 503).length, 1)
     assert.equal((await send(body)).status, 502)
   })
+  await t.test('Yarım kalan ve aşırı büyük istekler sağlayıcıya ulaşmaz', async context => {
+    context.mock.timers.enable({ apis: ['setTimeout'] })
+    const before = transport.mock.callCount()
+    for (const reason of ['abort', 'timeout', 'size', 'encoding']) {
+      const controller = new AbortController()
+      let cancelled = false
+      const stream = new ReadableStream<Uint8Array>({
+        start(source) {
+          if (reason === 'size') {
+            source.enqueue(new Uint8Array(16384).fill(32))
+            source.enqueue(new Uint8Array([32]))
+          }
+          if (reason === 'encoding') source.enqueue(new Uint8Array([255]))
+        },
+        cancel() { cancelled = true },
+      })
+      const init = {
+        method: 'POST', body: stream, duplex: 'half', signal: controller.signal,
+        headers: {
+          origin: site.origin, 'content-type': 'application/json',
+          'idempotency-key': crypto.randomUUID(), 'x-vercel-forwarded-for': '192.0.2.249',
+        },
+      }
+      const pending = POST(new Request(site.origin + '/api/contact', init))
+      if (reason === 'abort') controller.abort()
+      if (reason === 'timeout') context.mock.timers.tick(10000)
+      const response = await pending
+      assert.equal(response.status, reason === 'size' ? 413 : reason === 'encoding' ? 400 : 408)
+      assert.equal(cancelled, true)
+    }
+    assert.equal(transport.mock.callCount(), before)
+  })
   process.env.VERCEL = '0'
   const start = Date.now()
   let elapsed = 0
   t.mock.method(Date, 'now', () => start + elapsed)
   for (let i = 0; i < 5; i++) assert.equal((await send({})).status, 422)
-  assert.equal((await send({})).status, 429)
+  const limited = await send({})
+  assert.equal(limited.status, 429)
+  assert.equal(limited.headers.get('retry-after'), '60')
   elapsed = 59_999
   assert.equal((await send({})).status, 429)
   elapsed = 60_000

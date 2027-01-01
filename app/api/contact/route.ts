@@ -9,6 +9,7 @@ const WINDOW_MS = 60_000
 const MAX_ATTEMPTS = 5
 const MAX_BUCKETS = 4096
 const MAX_IN_FLIGHT = 32
+const BODY_TIMEOUT_MS = 10_000
 const inFlight = new Map<string, { inquiry: Inquiry; delivery: ReturnType<typeof deliver> }>()
 const buckets = new Map<string, { until: number; count: number }>()
 function limited(key: string) {
@@ -29,7 +30,13 @@ function limited(key: string) {
   return false
 }
 const result = (state: string, status: number) =>
-  Response.json({ state }, { status, headers: { 'Cache-Control': 'no-store' } })
+  Response.json({ state }, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+      ...(status === 429 ? { 'Retry-After': '60' } : {}),
+    },
+  })
 export async function POST(req: Request) {
   const origin = req.headers.get('origin')
   if (
@@ -55,6 +62,14 @@ export async function POST(req: Request) {
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
   if (!key.success || !req.body) return result('invalid', 400)
   const reader = req.body.getReader()
+  let timedOut = false
+  const cancel = () => { void reader.cancel().catch(() => undefined) }
+  const timer = setTimeout(() => {
+    timedOut = true
+    cancel()
+  }, BODY_TIMEOUT_MS)
+  req.signal.addEventListener('abort', cancel, { once: true })
+  if (req.signal.aborted) cancel()
   let length = 0,
     body = ''
   const decoder = new TextDecoder('utf-8', { fatal: true })
@@ -62,18 +77,22 @@ export async function POST(req: Request) {
   try {
     while (true) {
       const { value, done } = await reader.read()
+      if (timedOut || req.signal.aborted) return result('timeout', 408)
       if (done) break
       length += value.byteLength
       if (length > maxBytes) {
-        await reader.cancel()
+        cancel()
         return result('large', 413)
       }
       body += decoder.decode(value, { stream: true })
     }
     raw = JSON.parse(body + decoder.decode())
   } catch {
+    cancel()
     return result('invalid', 400)
   } finally {
+    clearTimeout(timer)
+    req.signal.removeEventListener('abort', cancel)
     reader.releaseLock()
   }
   const parsed = contact.safeParse(raw)
