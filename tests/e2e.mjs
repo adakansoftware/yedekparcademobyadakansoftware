@@ -149,6 +149,14 @@ try {
   await p.locator('#siralama').selectOption('brand')
   await p.getByLabel('2. sayfa', { exact: true }).click()
   await p.waitForURL(/sayfa=2/)
+  await visit('urunler?marka=Bosch&parca=fren&sira=name&kategori=fren-sistemleri')
+  await p.getByText('Aramayı temizle').click()
+  await p.waitForURL(u => !u.searchParams.has('parca'))
+  assert.deepEqual(Object.fromEntries(new URL(p.url()).searchParams), {
+    marka: 'Bosch', sira: 'name', kategori: 'fren-sistemleri',
+  })
+  await p.goBack()
+  assert.equal(new URL(p.url()).searchParams.get('parca'), 'fren')
   await visit('urunler/brembo-fren-diski')
   await p.locator('main button').nth(1).click()
   assert.equal(await p.locator('main button').nth(1).getAttribute('aria-current'), 'true')

@@ -160,6 +160,11 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
   const toggleCategory = (v: string) => change('kategori', v, true)
   const toggleBrand = (v: string) => change('marka', v, true)
   const clearFilters = () => window.history.pushState(null, '', '/urunler')
+  const clearSearch = () => {
+    const next = new URLSearchParams(params)
+    for (const key of ['arac', 'model', 'yil', 'parca', 'sayfa']) next.delete(key)
+    window.history.pushState(null, '', '/urunler' + (next.size ? '?' + next : ''))
+  }
   const setPage = (v: number) => {
     change('sayfa', String(v))
     document.getElementById('results')?.scrollIntoView()
@@ -247,7 +252,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
         {query && (
           <p className="mb-4 break-words text-sm">
             {query}{' '}
-            <button type="button" className="ml-2 underline" onClick={clearFilters}>
+            <button type="button" className="ml-2 underline" onClick={clearSearch}>
               Aramayı temizle
             </button>
             {params.has('yil') && (
