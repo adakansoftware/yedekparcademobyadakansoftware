@@ -31,6 +31,8 @@ pnpm build
 pnpm start -H 127.0.0.1 -p 3141
 ```
 
+3141 meşgulse sunucuyu farklı portta çalıştırıp test terminalinde TEST_PORT değişkenini aynı porta ayarlayın. Görsel karşılaştırma için TEST_URL tam adresi alır.
+
 Ayrı terminalde kurulu Chrome ile `pnpm test:e2e` çalıştırın. Testler demo yapılandırması bekler. Axe bulguları `.qa/axe.json` dosyasına yazılır. Testin başarılı olması kontrast sorunlarının giderildiği anlamına gelmez.
 
 Lighthouse ölçümünü tekrar etmek için Chrome kurulu bilgisayarda üretim sunucusu açıkken `pnpm dlx lighthouse@13.9.1 http://127.0.0.1:3141/ --chrome-flags="--headless --disable-gpu" --output=json --output-path=.qa/lh.json` çalıştırın.
@@ -50,4 +52,4 @@ Görüntüler yereldir, Git'e eklenmez. Karşılaştırma piksel farkı olduğun
 
 ## GitHub kontrolleri
 
-Quality iş akışı main dalına gönderimlerde ve bu dala açılan PR’larda kilitli kurulum, bağımlılık taraması, tip kontrolü, lint, birim testleri, üretim derlemesi ve Chrome testlerini çalıştırır. Yüksek veya kritik güvenlik bulguları denetimi durdurur. Tasarım onayı bekleyen kontrast bulguları uyarı olarak kaydedilir. Diğer axe ihlalleri testi durdurur. Görsel karşılaştırma aynı yerel Chrome ortamında ayrıca çalıştırılır. İş akışı yayın yapmaz ve Vercel dağıtımını otomatik olarak engellemez.
+Quality iş akışı main dalına gönderimlerde ve bu dala açılan PR’larda kilitli kurulum, bağımlılık taraması, tip kontrolü, lint, birim testleri, üretim derlemesi ve Chrome testlerini çalıştırır. Yüksek veya kritik güvenlik bulguları denetimi durdurur. Tasarım onayı bekleyen kontrast bulguları uyarı olarak kaydedilir. Diğer axe ihlalleri testi durdurur. Her çalıştırmada bellek kontrolü ve mobil WebKit ile Chrome emülasyonu yapılır. Haftalık ve elle başlatılan çalıştırmalarda 95a5771 sürümü ile güncel sürüm aynı Chrome ortamında 132 görüntü üzerinden karşılaştırılır. Referans commit yalnızca onaylanan tasarım değişikliklerinde güncellenir. İş akışı yayın yapmaz ve Vercel dağıtımını otomatik olarak engellemez.

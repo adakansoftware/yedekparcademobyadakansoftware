@@ -5,7 +5,7 @@
 - [x] WebKit (iPhone 13) ve Chrome (Pixel 5) emülasyonunda 19 sayfanın dikey ve yatay genişlikleri, dokunarak menü açma, Escape ile kapatma, çevrimdışı demo bildirimi ve forma dönüş kontrol edildi. Chrome kurulu olmalı. `pnpm exec playwright install webkit` ardından yerel üretim sürümü 127.0.0.1:3141 üzerinde demo modunda çalışırken `pnpm test:mobile` komutunu kullanın. Bu kontrol fiziksel cihaz ve gerçek e-posta teslimatı testlerini kapsamaz.
 
 - [x] Başlangıç sürümü ca6140f. Çalışmaya başlarken Git çalışma ağacı temizdi. İlk sürümde derleme tip hatalarını yok sayıyor, araç formu seçimi iletmiyor, katalog filtreleri yerel durumda tutuluyor ve iletişim formu yalnız demo ekranı açıyordu.
-- [x] pnpm typecheck, pnpm lint, 28 otomatik test, Next.js üretim derlemesi. pnpm audit bilinen açık bildirmedi. pnpm peers check uyumsuzluk bildirmedi.
+- [x] pnpm typecheck, pnpm lint, 31 otomatik test, Next.js üretim derlemesi. pnpm audit bilinen açık bildirmedi. pnpm peers check uyumsuzluk bildirmedi.
 - [x] 058ade3 sürümündeki güncel footer ile karşılaştırma yapıldı. 132 görüntüde değişiklik yok. İlk tasarıma göre imza ve arka plan yazısı değişiklikleri korunuyor. İlk tasarımın alt 280 pikseli dışında daha önce bulunan beş görüntü farkının nedeni kesinleşmedi.
 - [x] Chrome ile JavaScript kapalıyken içerik görünürlüğü, arama yönlendirmesi ve form kilidi kontrol edildi. Klavye odağında slayt duraklatma, filtreleri koruma, sayfa başlıkları, açıklamalar ve sosyal paylaşım görselleri de tarayıcı testine dahil edildi.
 - [x] Chrome ile 19 sayfa, 37 farklı iç bağlantı, geçersiz ürün için HTTP 404, sekiz kategori, ürün markaları, galeri, menü, dokunmatik kaydırma olayı, filtreler, geçmiş ve form demo durumları. Her ürünün tanımlı araç kayıtları ve kategori/marka çiftleri birim testlerinde kontrol edildi.
@@ -21,7 +21,7 @@ Formun sunucuda ve tarayıcıda ortak Zod şeması vardır. JSON boyutu 16 KiB i
 
 ## Ölçümü tekrarlama
 
-Üretim derlemesinden sonra `pnpm test:memory` ayrı bir yerel süreçte dört rotaya toplam 1.100 istek yapar. Her 100 istekte çöp toplama sonrası bellek değerleri bayt cinsinden yazılır. İlk ve son örnekte JavaScript belleği 37,0 ve 35,5 MiB, toplam süreç belleği 172,6 ve 224,1 MiB ölçüldü. Bu kısa yük testi uzun dönemli sızıntıyı dışlamaz.
+Üretim derlemesinden sonra `pnpm test:memory` ayrı bir yerel süreçte dört rotaya toplam 1.100 istek yapar. Her 100 istekte çöp toplama sonrası bellek değerleri bayt cinsinden yazılır. İlk ve son örnekte JavaScript belleği 37,0 ve 35,5 MiB, toplam süreç belleği 172,6 ve 224,1 MiB ölçüldü. Bu kısa yük testi uzun dönemli sızıntıyı dışlamaz. Isınma sonrası ilk ve son üç ölçümün medyanları karşılaştırılır. Test sınırları JavaScript belleği için 16 MiB artış, süreç belleği için 128 MiB artış ve yerel HTTP p95 için 1.500 ms olarak seçildi. Bu eşikler yerel gerileme kontrolü içindir.
 
 Görsel testin varsayılanı ilk tasarımın `.qa/reference` dizinidir. Footer değişikliklerinden sonraki kayıtlar mevcutsa PowerShell'de `$env:VISUAL_BASELINE='review-latest'` ile `pnpm test:visual` çalıştırın. Sonrasında `Remove-Item Env:VISUAL_BASELINE` ile varsayılana dönün. Referanslar Git'e dahil değildir. Eksik referansları sınanan sürümden üretmeyin.
 
