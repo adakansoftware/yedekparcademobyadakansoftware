@@ -43,10 +43,9 @@ const SLIDE_DURATION = 7000
 
 export function Hero() {
   const start = useRef<{ x: number; y: number } | null>(null)
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    const id = setTimeout(() => setReady(true), 1500)
-    return () => clearTimeout(id)
+  const [preloaded, setPreloaded] = useState<number[]>([])
+  const keepImage = useCallback((index: number) => {
+    setPreloaded(prev => prev.includes(index) ? prev : [...prev, index])
   }, [])
   const [active, setActive] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -67,19 +66,27 @@ export function Hero() {
     if (paused) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let timer: number | undefined
+    let preload: number | undefined
     const sync = () => {
-      window.clearInterval(timer)
-      if (!motion.matches && !document.hidden) timer = window.setInterval(next, SLIDE_DURATION)
+      window.clearTimeout(timer)
+      window.clearTimeout(preload)
+      if (motion.matches || document.hidden) return
+      const upcoming = (active + 1) % slides.length
+      if (upcoming !== 0) {
+        preload = window.setTimeout(() => keepImage(upcoming), 1500)
+      }
+      timer = window.setTimeout(next, SLIDE_DURATION)
     }
     sync()
     motion.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)
     return () => {
-      window.clearInterval(timer)
+      window.clearTimeout(timer)
+      window.clearTimeout(preload)
       motion.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [next, paused])
+  }, [active, keepImage, next, paused])
 
   const slide = slides[active]
 
@@ -119,9 +126,10 @@ export function Hero() {
               index === active ? 'opacity-100' : 'opacity-0',
             )}
           >
-            {(ready || index === 0 || index === active) && (
+            {(preloaded.includes(index) || index === 0 || index === active) && (
               <Image
                 src={item.image}
+                onLoad={index === 0 ? undefined : () => keepImage(index)}
                 alt={index === active ? item.imageAlt : ''}
                 fill
                 loading={index === 0 ? 'eager' : 'lazy'}

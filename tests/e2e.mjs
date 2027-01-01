@@ -63,10 +63,14 @@ try {
     reducedMotion: 'reduce',
   })
   await mobile.goto(url, { waitUntil: 'networkidle' })
+  await mobile.waitForFunction(() => performance.now() >= 3000)
+  assert.equal(await mobile.locator('img[src*="/images/hero-"]').count(), 1)
   const initial = await mobile.evaluate(() => {
     const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
     return {
       requests: entries.length,
+      fontBytes: entries.filter(entry => entry.name.endsWith('.woff2'))
+        .reduce((sum, entry) => sum + entry.encodedBodySize, 0),
       bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0),
       prefetches: entries.filter(entry => new URL(entry.name).searchParams.has('_rsc')).length,
     }
@@ -74,6 +78,7 @@ try {
   await mobile.close()
   console.log('Mobile initial load', initial)
   assert.equal(initial.prefetches, 0, 'Unexpected initial route requests')
+  assert.ok(initial.fontBytes > 0 && initial.fontBytes <= 260 * 1024, 'Mobile font budget exceeded')
   assert.ok(initial.requests <= 40, 'Mobile request budget exceeded')
   assert.ok(initial.bytes > 0 && initial.bytes <= 1024 * 1024, 'Mobile transfer budget exceeded')
 

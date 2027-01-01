@@ -11,7 +11,7 @@ import { FloatingActions } from '@/components/floating-actions'
 const barlow = Barlow_Condensed({
   preload: false,
   subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700', '800', '900'],
+  weight: ['600', '700', '800', '900'],
   style: ['normal', 'italic'],
   variable: '--font-barlow',
   display: 'swap',
