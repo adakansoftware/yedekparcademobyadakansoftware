@@ -15,6 +15,9 @@ try {
   assert.ok(await noScript.locator('form button').isDisabled())
   assert.equal(await noScript.locator('form :is(input, textarea):enabled:not([hidden])').count(), 0)
   await noScript.goto(url + '/')
+  const firstCategory = noScript.locator('#urun-gruplari-baslik').locator('..')
+  await firstCategory.scrollIntoViewIfNeeded()
+  assert.ok(await noScript.locator('img[data-category-image]').first().isVisible())
   assert.ok(await noScript.locator('.reveal').evaluateAll(nodes =>
     nodes.length > 0 && nodes.every(node => getComputedStyle(node).opacity === '1')))
   await noScript.locator('#parca-arama').fill('fren')
@@ -75,15 +78,25 @@ try {
     const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
     return {
       requests: entries.length,
+      categoryRequests: entries.filter(entry => entry.name.includes('/images/kategori-')).length,
       fontBytes: entries.filter(entry => entry.name.endsWith('.woff2'))
         .reduce((sum, entry) => sum + entry.encodedBodySize, 0),
       bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0),
       prefetches: entries.filter(entry => new URL(entry.name).searchParams.has('_rsc')).length,
     }
   })
+  const tiles = mobile.locator('img[src*="/images/kategori-"]')
+  assert.equal(await tiles.count(), 8)
+  for (const image of await tiles.all()) {
+    await image.locator('..').scrollIntoViewIfNeeded()
+    await image.waitFor({ state: 'visible' })
+    await image.evaluate(img => img.decode())
+    assert.ok(await image.evaluate(img => img.naturalWidth > 0))
+  }
   await mobile.close()
   console.log('Mobile initial load', initial)
   assert.equal(initial.prefetches, 0, 'Unexpected initial route requests')
+  assert.equal(initial.categoryRequests, 0, 'Offscreen category images loaded before scrolling')
   assert.ok(initial.fontBytes > 0 && initial.fontBytes <= 260 * 1024, 'Mobile font budget exceeded')
   assert.ok(initial.requests <= 40, 'Mobile request budget exceeded')
   assert.ok(initial.bytes > 0 && initial.bytes <= 1024 * 1024, 'Mobile transfer budget exceeded')

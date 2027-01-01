@@ -34,7 +34,20 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
 
     element.classList.add('reveal-observed')
     observer.observe(element)
-    return () => observer.disconnect()
+    const image = element.querySelector<HTMLImageElement>('img[data-category-image]')
+    if (!image) return () => observer.disconnect()
+
+    // Begin loading before the existing reveal animation enters the viewport.
+    const nearby = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      image.removeAttribute('data-category-image')
+      nearby.disconnect()
+    }, { rootMargin: '360px 0px' })
+    nearby.observe(element)
+    return () => {
+      observer.disconnect()
+      nearby.disconnect()
+    }
   }, [])
 
   return (

@@ -78,6 +78,7 @@ export function CategoryGrid() {
                 >
                   <Image
                     src={category.image}
+                    data-category-image=""
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 55vw, (min-width: 640px) 50vw, 100vw"
