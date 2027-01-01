@@ -62,6 +62,8 @@ try {
     assert.equal(headers['x-frame-options'], 'DENY')
     for (const directive of [
       "base-uri 'none'",
+      "worker-src 'none'",
+      "media-src 'none'",
       "frame-ancestors 'none'",
       "script-src-attr 'none'",
     ]) {
@@ -194,6 +196,9 @@ try {
   const invalid = await p.request.post(endpoint, { headers, data: { website: 'bot' } })
   assert.equal(invalid.status(), 422)
   assert.equal(invalid.headers()['cache-control'], 'no-store')
+  assert.equal(invalid.headers()['x-robots-tag'], 'noindex, nofollow')
+  assert.match(invalid.headers()['content-security-policy'], /default-src 'none'/)
+  assert.doesNotMatch(invalid.headers()['content-security-policy'], /unsafe-inline/)
   const malformed = await p.request.post(endpoint, {
     headers: { ...headers, 'content-type': 'application/json' },
     data: Buffer.from([0xff]),

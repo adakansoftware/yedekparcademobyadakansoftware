@@ -8,6 +8,9 @@ const csp = [
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "frame-src 'none'",
+  "worker-src 'none'",
+  "media-src 'none'",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
@@ -48,6 +51,17 @@ const nextConfig = {
                 ? 'Content-Security-Policy'
                 : 'Content-Security-Policy-Report-Only',
             value: csp,
+          },
+        ],
+      },
+      {
+        source: '/api/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
           },
         ],
       },
