@@ -13,6 +13,7 @@ import {
 } from '../lib/data'
 import { validateOrigin, whatsappLink } from '../lib/site'
 import { contact } from '../lib/contact'
+import { modelLabel } from '../lib/vehicle'
 
 const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
@@ -86,7 +87,7 @@ test('Araç, model, yıl, kategori ve ürün markası matrisi', t => {
   for (const { arac, model } of vehicles) {
     for (const yil of ['', ...vehicleYears]) {
       const compatible = products.filter(p => (!arac && !yil) || p.fits.some(f =>
-        (!arac || f.brand === arac) && (!model || f.model === model) &&
+        (!arac || f.brand === arac) && (!model || modelLabel(f) === model) &&
         (!yil || (Number(f.from) <= Number(yil) && Number(f.to) >= Number(yil))),
       ))
       for (const kategori of ['', ...categories.map(c => c.slug)]) {
@@ -134,7 +135,7 @@ test('Uyumluluk aynı kayıtta olmalı', () => {
   assert.ok(!modelsFor('Ford').includes('Golf VII'))
   for (const p of products)
     for (const f of p.fits) {
-      const q = { arac: f.brand, model: f.model }
+      const q = { arac: f.brand, model: modelLabel(f) }
       assert.ok(find(q).includes(p))
       assert.equal(find({ ...q, yil: String(f.from || 2015) }).includes(p), !!f.from)
       if (f.to) assert.ok(!find({ ...q, yil: String(f.to + 1) }).includes(p))

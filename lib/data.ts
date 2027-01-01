@@ -1,6 +1,7 @@
 import 'server-only'
 export * from './taxonomy'
-export type Fit = { brand: string; model: string; from?: number; to?: number }
+import { modelLabel, type Fit } from './vehicle'
+export type { Fit } from './vehicle'
 export type Product = {
   id: string
   order: number
@@ -61,10 +62,10 @@ const catalog: CatalogEntry[] = [
     order: 2,
     published: true,
     fits: [
-      { brand: 'Volkswagen', model: 'Golf VII 1.6 TDI' },
-      { brand: 'Audi', model: 'A3 8V 1.6 TDI' },
-      { brand: 'Seat', model: 'Leon Mk3 1.6 TDI' },
-      { brand: 'Škoda', model: 'Octavia Mk3 1.6 TDI' },
+      { brand: 'Volkswagen', model: 'Golf VII', engine: '1.6 TDI' },
+      { brand: 'Audi', model: 'A3 8V', engine: '1.6 TDI' },
+      { brand: 'Seat', model: 'Leon Mk3', engine: '1.6 TDI' },
+      { brand: 'Škoda', model: 'Octavia Mk3', engine: '1.6 TDI' },
     ],
     slug: 'mann-yag-filtresi',
     name: 'Mann Yağ Filtresi',
@@ -123,10 +124,10 @@ const catalog: CatalogEntry[] = [
     order: 4,
     published: true,
     fits: [
-      { brand: 'Renault', model: 'Clio IV 0.9 TCe' },
-      { brand: 'Dacia', model: 'Duster 1.2 TCe' },
-      { brand: 'Nissan', model: 'Qashqai 1.2 DIG-T' },
-      { brand: 'Renault', model: 'Captur 0.9 TCe' },
+      { brand: 'Renault', model: 'Clio IV', engine: '0.9 TCe' },
+      { brand: 'Dacia', model: 'Duster', engine: '1.2 TCe' },
+      { brand: 'Nissan', model: 'Qashqai', engine: '1.2 DIG-T' },
+      { brand: 'Renault', model: 'Captur', engine: '0.9 TCe' },
     ],
     slug: 'ngk-atesleme-bujisi',
     name: 'NGK Ateşleme Bujisi',
@@ -240,10 +241,10 @@ const catalog: CatalogEntry[] = [
     order: 8,
     published: true,
     fits: [
-      { brand: 'Volkswagen', model: 'Passat B7 2.0 TDI' },
-      { brand: 'Volkswagen', model: 'Golf VII 2.0 TDI' },
-      { brand: 'Audi', model: 'A4 B8 2.0 TDI' },
-      { brand: 'Škoda', model: 'Superb II 2.0 TDI' },
+      { brand: 'Volkswagen', model: 'Passat B7', engine: '2.0 TDI' },
+      { brand: 'Volkswagen', model: 'Golf VII', engine: '2.0 TDI' },
+      { brand: 'Audi', model: 'A4 B8', engine: '2.0 TDI' },
+      { brand: 'Škoda', model: 'Superb II', engine: '2.0 TDI' },
     ],
     slug: 'mahle-piston-seti',
     name: 'Mahle Piston Seti',
@@ -347,10 +348,10 @@ const catalog: CatalogEntry[] = [
     order: 12,
     published: true,
     fits: [
-      { brand: 'Volkswagen', model: 'Golf VI 1.6 TDI' },
-      { brand: 'Audi', model: 'A3 8P 1.6 TDI' },
-      { brand: 'Škoda', model: 'Yeti 1.6 TDI' },
-      { brand: 'Volkswagen', model: 'Jetta VI 1.6 TDI' },
+      { brand: 'Volkswagen', model: 'Golf VI', engine: '1.6 TDI' },
+      { brand: 'Audi', model: 'A3 8P', engine: '1.6 TDI' },
+      { brand: 'Škoda', model: 'Yeti', engine: '1.6 TDI' },
+      { brand: 'Volkswagen', model: 'Jetta VI', engine: '1.6 TDI' },
     ],
     slug: 'sachs-debriyaj-seti',
     name: 'Sachs Debriyaj Seti',
@@ -380,7 +381,7 @@ export const products: Product[] = catalog
     ...p,
     compatibility: [
       ...p.fits.map(
-        (f) => f.brand + ' ' + f.model + (f.from && f.to ? ' (' + f.from + '–' + f.to + ')' : ''),
+          (f) => f.brand + ' ' + modelLabel(f) + (f.from && f.to ? ' (' + f.from + '–' + f.to + ')' : ''),
       ),
       ...(notes || []),
     ],
@@ -440,5 +441,5 @@ const fits = products.flatMap((p) => p.fits)
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'tr'))
 export const vehicleOptions = unique(fits.map((f) => f.brand)).map((brand) => ({
   brand,
-  models: unique(fits.filter((f) => f.brand === brand).map((f) => f.model)),
+  models: unique(fits.filter((f) => f.brand === brand).map(modelLabel)),
 }))

@@ -1,4 +1,5 @@
 import type { Listing } from './data'
+import { modelLabel } from './vehicle'
 import { brands, categories, getCategory } from './taxonomy'
 import { whatsappLink, site } from './site'
 
@@ -64,7 +65,7 @@ export function createSearch<T extends Listing>(products: readonly T[]) {
         !p.fits.some(
           (f) =>
             (!brand || brand === f.brand) &&
-            (!model || model === f.model) &&
+            (!model || model === modelLabel(f)) &&
             (!year ||
               (f.from !== undefined && f.to !== undefined && f.from <= +year && +year <= f.to)),
         )
