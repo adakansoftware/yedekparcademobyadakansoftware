@@ -7,7 +7,7 @@ for (const [engine, device] of [[webkit, 'iPhone 13'], [chromium, 'Pixel 5']]) {
   try {
     const page = await browser.newPage({
       ...devices[device],
-      baseURL: 'http://127.0.0.1:3141',
+      baseURL: 'http://127.0.0.1:' + (process.env.TEST_PORT || '3141'),
       reducedMotion: 'reduce',
     })
     page.setDefaultTimeout(10000)

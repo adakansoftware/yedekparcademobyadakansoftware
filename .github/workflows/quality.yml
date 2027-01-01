@@ -41,6 +41,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm test:memory
+      - name: Install mobile WebKit
+        run: pnpm exec playwright install --with-deps webkit
       - name: Chrome smoke tests and accessibility
         shell: bash
         run: |
@@ -49,3 +52,26 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3141/ -o /dev/null
           pnpm test:e2e
+          pnpm test:mobile
+      - name: Check out approved footer and layout for visual comparison
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: 95a5771a5533651e60dea6aafe3a2c7f5e1fdfcc
+          path: .qa/approved
+      - name: Compare both production builds in the same Chrome installation
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          (cd .qa/approved && pnpm install --frozen-lockfile && pnpm build)
+          node node_modules/next/dist/bin/next start .qa/approved -H 127.0.0.1 -p 3142 &
+          baseline=$!
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3141 &
+          current=$!
+          trap 'kill "$baseline" "$current" 2>/dev/null || true' EXIT
+          for port in 3141 3142; do
+            curl -fsS --retry 15 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" -o /dev/null
+          done
+          TEST_URL=http://127.0.0.1:3142 node --conditions=react-server --import tsx tests/visual.mjs reference
+          pnpm test:visual
