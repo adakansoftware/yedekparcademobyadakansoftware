@@ -32,6 +32,23 @@ export function catalogParams(input: URLSearchParams) {
   return params
 }
 
+export function filterCounts(search: (q: URLSearchParams) => Listing[], params: URLSearchParams) {
+  const query = new URLSearchParams(params)
+  query.delete('kategori')
+  query.delete('marka')
+  const selectedBrands = new Set(params.getAll('marka'))
+  const selectedCategories = new Set(params.getAll('kategori'))
+  const categoryCounts = new Map<string, number>()
+  const brandCounts = new Map<string, number>()
+  for (const { category, brand } of search(query)) {
+    if (!selectedBrands.size || selectedBrands.has(brand))
+      categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1)
+    if (!selectedCategories.size || selectedCategories.has(category))
+      brandCounts.set(brand, (brandCounts.get(brand) ?? 0) + 1)
+  }
+  return { categoryCounts, brandCounts }
+}
+
 // The published catalog is static for the lifetime of the module.
 export function createSearch<T extends Listing>(products: readonly T[]) {
   const searchIndex = products.map((product) => ({

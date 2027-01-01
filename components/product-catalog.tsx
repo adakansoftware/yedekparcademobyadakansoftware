@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 import type { Listing } from '@/lib/data'
-import { catalogParams, createSearch, vehicleLink } from '@/lib/search'
+import { catalogParams, createSearch, filterCounts, vehicleLink } from '@/lib/search'
 import {
   ArrowUpDown,
   Check,
@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 const PAGE_SIZE = 6
 
 type FiltersProps = {
-  allProducts: Listing[]
+  counts: ReturnType<typeof filterCounts>
   selectedCategories: string[]
   selectedBrands: string[]
   onToggleCategory: (slug: string) => void
@@ -31,7 +31,7 @@ type FiltersProps = {
 }
 
 function Filters({
-  allProducts,
+  counts,
   selectedCategories,
   selectedBrands,
   onToggleCategory,
@@ -50,7 +50,7 @@ function Filters({
         <div className="mt-2">
           {categories.map((category) => {
             const checked = selectedCategories.includes(category.slug)
-            const count = allProducts.filter((item) => item.category === category.slug).length
+            const count = counts.categoryCounts.get(category.slug) ?? 0
             return (
               <label
                 key={category.slug}
@@ -89,7 +89,7 @@ function Filters({
         <div className="mt-2">
           {brands.map((brand) => {
             const checked = selectedBrands.includes(brand.name)
-            const count = allProducts.filter((item) => item.brand === brand.name).length
+            const count = counts.brandCounts.get(brand.name) ?? 0
             return (
               <label
                 key={brand.name}
@@ -139,6 +139,7 @@ function Filters({
 export function ProductCatalog({ products }: { products: Listing[] }) {
   const searchProducts = useMemo(() => createSearch(products), [products])
   const params = catalogParams(useSearchParams())
+  const counts = filterCounts(searchProducts, params)
   const selectedCategories = params.getAll('kategori')
   const selectedBrands = params.getAll('marka')
   const sort = params.get('sira') || 'featured'
@@ -189,7 +190,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
         <div className="sticky top-28">
           <div className="border border-line bg-card p-5">
             <Filters
-              allProducts={products}
+              counts={counts}
               selectedCategories={selectedCategories}
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}
@@ -239,7 +240,7 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
           </summary>
           <div className="border-t border-line px-4 py-2">
             <Filters
-              allProducts={products}
+              counts={counts}
               selectedCategories={selectedCategories}
               selectedBrands={selectedBrands}
               onToggleCategory={toggleCategory}

@@ -14,10 +14,19 @@ import {
 import { validateOrigin, whatsappLink } from '../lib/site'
 import { contact } from '../lib/contact'
 import { modelLabel } from '../lib/vehicle'
+import { filterCounts } from '../lib/search'
 
 const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
+
+test('Filtre sayıları diğer seçim ve araç koşullarını korur', () => {
+  const params = new URLSearchParams('arac=Volkswagen&yil=2016&marka=Bosch&kategori=fren-sistemleri')
+  const { categoryCounts, brandCounts } = filterCounts(searchProducts, params)
+  assert.deepEqual([...categoryCounts], [['fren-sistemleri', 1]])
+  assert.deepEqual([...brandCounts], [['Bosch', 1]])
+  assert.equal(params.size, 4)
+})
 
 test('Katalog talebine yalnızca gerçek kategori ve marka adları eklenir', () => {
   const params = new URLSearchParams('marka=Bosch&marka=Valeo&marka=uydurma&kategori=fren-sistemleri')
