@@ -32,7 +32,10 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
     }),
     signal: AbortSignal.timeout(8000),
   })
-  if (!response.ok) throw new Error('Gönderim başarısız')
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new Error('Gönderim başarısız')
+  }
   const { id } = z.object({ id: z.uuid() }).parse(await response.json())
   try {
     const status = await fetch(endpoint + '/' + id, {
@@ -41,7 +44,10 @@ export async function deliver(data: Inquiry, key: string, config: z.infer<typeof
       redirect: 'error',
       signal: AbortSignal.timeout(3000),
     })
-    if (!status.ok) return 'pending'
+    if (!status.ok) {
+      await status.body?.cancel()
+      return 'pending'
+    }
     const receipt = z.object({ id: z.literal(id), last_event: z.string() }).safeParse(await status.json())
     if (!receipt.success) return 'pending'
     const event = receipt.data.last_event

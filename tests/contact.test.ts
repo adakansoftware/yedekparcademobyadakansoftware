@@ -72,6 +72,25 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   assert.equal((await send(body)).status, 502)
   let event = 'queued'
   const id = crypto.randomUUID()
+  await t.test('Sağlayıcı hata yanıtları okunmadan kapatılır ve istemciye sızmaz', async () => {
+    for (const accepted of [false, true]) {
+      let cancelled = false
+      transport.mock.mockImplementation(async (_url: unknown, options?: RequestInit) => {
+        if (accepted && options?.method === 'POST') return Response.json({ id })
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('internal provider details'))
+          },
+          cancel() { cancelled = true },
+        })
+        return new Response(stream, { status: 503 })
+      })
+      const response = await send(body)
+      assert.equal(cancelled, true)
+      assert.equal(response.status, accepted ? 202 : 502)
+      assert.deepEqual(await response.json(), { state: accepted ? 'pending' : 'failed' })
+    }
+  })
   let statusId = id
   transport.mock.mockImplementation(async (url: unknown) => {
     if (url === 'https://api.resend.com/emails') return Response.json({ id })
