@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { contact, type Inquiry } from '@/lib/contact'
 import { deliver, MailRateLimit, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
+import { reportIncident } from '@/lib/incidents'
 import { z } from 'zod'
 
 const WINDOW_MS = 60_000
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
   const key = z.uuid().safeParse(req.headers.get('idempotency-key'))
   if (!key.success || !req.body) return result('invalid', 400)
   if (activeReaders >= MAX_BODY_READERS) {
+    reportIncident('contact_capacity')
     void req.body.cancel().catch(() => undefined)
     return result('busy', 503, 1)
   }
@@ -114,14 +116,22 @@ export async function POST(req: Request) {
   // Coalesce concurrent retries locally. Resend receives the same key across instances.
   const existing = inFlight.get(key.data)
   if (existing && !isDeepStrictEqual(existing.inquiry, parsed.data)) return result('conflict', 409)
-  if (!existing && inFlight.size >= MAX_IN_FLIGHT) return result('busy', 503)
+  if (!existing && inFlight.size >= MAX_IN_FLIGHT) {
+    reportIncident('contact_capacity')
+    return result('busy', 503, 1)
+  }
   const delivery = existing?.delivery ?? deliver(parsed.data, key.data, config)
   if (!existing) inFlight.set(key.data, { inquiry: parsed.data, delivery })
   try {
     const state = await delivery
+    if (state === 'failed') reportIncident('mail_failure')
     return result(state, state === 'delivered' ? 200 : state === 'pending' ? 202 : 502)
   } catch (error) {
-    if (error instanceof MailRateLimit) return result('busy', 503, error.seconds)
+    if (error instanceof MailRateLimit) {
+      reportIncident('mail_limit')
+      return result('busy', 503, error.seconds)
+    }
+    reportIncident('mail_failure')
     return result('failed', 502)
   } finally {
     if (!existing) inFlight.delete(key.data)

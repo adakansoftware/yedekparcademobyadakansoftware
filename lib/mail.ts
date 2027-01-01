@@ -2,6 +2,7 @@ import 'server-only'
 import { z } from 'zod'
 import type { Inquiry } from './contact'
 import { isVerifiedProduction } from './deployment'
+import { reportIncident } from './incidents'
 
 let retryAt = 0
 
@@ -26,11 +27,13 @@ const settings = z.object({
 })
 export function mailSettings() {
   if (process.env.CONTACT_ENABLED !== 'true' || !isVerifiedProduction()) return undefined
-  return settings.safeParse({
+  const config = settings.safeParse({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_FROM: process.env.CONTACT_FROM,
     CONTACT_TO: process.env.CONTACT_TO,
-  }).data
+  })
+  if (!config.success) reportIncident('mail_configuration')
+  return config.data
 }
 export async function deliver(data: Inquiry, key: string, config: z.infer<typeof settings>) {
   const remaining = retryAt - Date.now()
