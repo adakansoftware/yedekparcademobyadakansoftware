@@ -32,6 +32,7 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
       { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
     )
 
+    element.classList.add('reveal-observed')
     observer.observe(element)
     return () => observer.disconnect()
   }, [])

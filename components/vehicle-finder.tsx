@@ -45,6 +45,8 @@ export function VehicleFinder({ options }: { options: { brand: string; models: s
     <section aria-labelledby="arac-bul-baslik" className="relative z-20 -mt-16 sm:-mt-20 lg:-mt-28">
       <div className="wrap">
         <form
+          action="/urunler"
+          method="get"
           onSubmit={handleSubmit}
           className="relative bg-white shadow-[0_36px_70px_-30px_rgba(17,18,20,0.55)] ring-1 ring-black/[0.06]"
         >

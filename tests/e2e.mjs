@@ -14,6 +14,14 @@ try {
   await noScript.goto(url + '/iletisim')
   assert.ok(await noScript.locator('form button').isDisabled())
   assert.equal(await noScript.locator('form :is(input, textarea):enabled:not([hidden])').count(), 0)
+  await noScript.goto(url + '/')
+  assert.ok(await noScript.locator('.reveal').evaluateAll(nodes =>
+    nodes.length > 0 && nodes.every(node => getComputedStyle(node).opacity === '1')))
+  await noScript.locator('#parca-arama').fill('fren')
+  await noScript.locator('form button').click()
+  await noScript.waitForURL('**/urunler?**')
+  assert.equal(new URL(noScript.url()).searchParams.get('parca'), 'fren')
+  assert.ok(await noScript.locator('article').count() > 0)
   await noScript.close()
   // Cold mobile visit, before any navigation warms the browser cache.
   const mobile = await browser.newPage({
