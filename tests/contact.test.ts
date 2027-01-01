@@ -33,6 +33,7 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     process.env = environment
   })
   process.env.VERCEL = '1'
+  process.env.VERCEL_ENV = 'production'
   delete process.env.RESEND_API_KEY
   const transport = t.mock.method(globalThis, 'fetch', async () => {
     throw new Error('offline')
@@ -59,6 +60,13 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   assert.equal((await send(body)).status, 503)
   assert.equal(transport.mock.callCount(), 0)
   site.verified = true
+  await t.test('Önizleme ortamı üretim ayarlarıyla bile e-posta göndermez', async () => {
+    process.env.VERCEL_ENV = 'preview'
+    const response = await send(body)
+    process.env.VERCEL_ENV = 'production'
+    assert.equal(response.status, 503)
+    assert.equal(transport.mock.callCount(), 0)
+  })
   assert.equal((await send(body)).status, 502)
   transport.mock.mockImplementation(async () => new Response(null, { status: 401 }))
   assert.equal((await send(body)).status, 502)
@@ -78,6 +86,27 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
   statusId = id
   event = 'bounced'
   assert.equal((await send(body)).status, 502)
+  await t.test('Aynı anahtarla çakışan istekler tek gönderim yapar', async () => {
+    const key = crypto.randomUUID()
+    let attempts = 0
+    transport.mock.mockImplementation(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method === 'POST') {
+        attempts++
+        await new Promise(resolve => setTimeout(resolve, 20))
+        return Response.json({ id })
+      }
+      return Response.json({ id, last_event: 'delivered' })
+    })
+    const responses = await Promise.all([
+      send(body, site.origin, key),
+      send({ ...body, telefon: '+905320000000' }, site.origin, key),
+      send({ ...body, mesaj: 'Başka talep' }, site.origin, key),
+    ])
+    assert.equal(attempts, 1)
+    assert.deepEqual(responses.map(r => r.status), [200, 200, 409])
+    assert.deepEqual(await responses[1].json(), { state: 'delivered' })
+    assert.equal(responses[2].headers.get('cache-control'), 'no-store')
+  })
   await t.test('Eşzamanlı istekler, bağlantı kaybı ve aynı anahtarla tekrar', async () => {
     const keys: string[] = []
     let offline = true
@@ -101,6 +130,21 @@ test('Teslimat ve koruma mekanizmaları', async (t) => {
     assert.equal(keys.at(-1), requests[0])
     assert.equal(retry.status, 202)
     assert.deepEqual(await retry.json(), { state: 'pending' })
+  })
+  await t.test('Gönderim kapasitesi hatadan sonra serbest kalır', async () => {
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    transport.mock.mockImplementation(async () => {
+      await gate
+      throw new Error('offline')
+    })
+    const pending = Array.from({ length: 33 }, () => send(body))
+    await new Promise(resolve => setImmediate(resolve))
+    release()
+    const responses = await Promise.all(pending)
+    assert.equal(responses.filter(r => r.status === 502).length, 32)
+    assert.equal(responses.filter(r => r.status === 503).length, 1)
+    assert.equal((await send(body)).status, 502)
   })
   process.env.VERCEL = '0'
   const start = Date.now()

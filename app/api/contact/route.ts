@@ -1,5 +1,6 @@
 import { isIP } from 'node:net'
-import { contact } from '@/lib/contact'
+import { isDeepStrictEqual } from 'node:util'
+import { contact, type Inquiry } from '@/lib/contact'
 import { deliver, mailSettings } from '@/lib/mail'
 import { site } from '@/lib/site'
 import { z } from 'zod'
@@ -7,6 +8,8 @@ import { z } from 'zod'
 const WINDOW_MS = 60_000
 const MAX_ATTEMPTS = 5
 const MAX_BUCKETS = 4096
+const MAX_IN_FLIGHT = 32
+const inFlight = new Map<string, { inquiry: Inquiry; delivery: ReturnType<typeof deliver> }>()
 const buckets = new Map<string, { until: number; count: number }>()
 function limited(key: string) {
   const now = Date.now()
@@ -77,10 +80,18 @@ export async function POST(req: Request) {
   if (!parsed.success) return result('invalid', 422)
   const config = mailSettings()
   if (!config) return result('demo', 503)
+  // Coalesce concurrent retries locally. Resend receives the same key across instances.
+  const existing = inFlight.get(key.data)
+  if (existing && !isDeepStrictEqual(existing.inquiry, parsed.data)) return result('conflict', 409)
+  if (!existing && inFlight.size >= MAX_IN_FLIGHT) return result('busy', 503)
+  const delivery = existing?.delivery ?? deliver(parsed.data, key.data, config)
+  if (!existing) inFlight.set(key.data, { inquiry: parsed.data, delivery })
   try {
-    const state = await deliver(parsed.data, key.data, config)
+    const state = await delivery
     return result(state, state === 'delivered' ? 200 : state === 'pending' ? 202 : 502)
   } catch {
     return result('failed', 502)
+  } finally {
+    if (!existing) inFlight.delete(key.data)
   }
 }

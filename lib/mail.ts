@@ -10,6 +10,7 @@ const settings = z.object({
 export function mailSettings() {
   if (
     process.env.CONTACT_ENABLED !== 'true' ||
+    (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'production') ||
     process.env.NEXT_PUBLIC_ENVIRONMENT !== 'production' ||
     !site.verified
   ) return undefined
