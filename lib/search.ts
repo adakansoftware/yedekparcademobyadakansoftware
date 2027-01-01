@@ -16,6 +16,11 @@ export function vehicleYears(year: number) {
   return Array.from({ length: year - 1979 }, (_, i) => String(year - i))
 }
 
+const filterKey = (value: string) => value.trim().toLocaleLowerCase('tr').replaceAll('ı', 'i')
+const options = {
+  kategori: new Map(categories.map(c => [filterKey(c.slug), c.slug])),
+  marka: new Map(brands.map(b => [filterKey(b.name), b.name])),
+}
 export function catalogParams(input: URLSearchParams) {
   const params = new URLSearchParams()
   for (const key of ['arac', 'model', 'yil', 'parca', 'sira', 'sayfa']) {
@@ -25,12 +30,22 @@ export function catalogParams(input: URLSearchParams) {
     if (key === 'sira' && !['name', 'brand'].includes(value)) continue
     params.set(key, value)
   }
-  for (const key of ['kategori', 'marka']) {
-    for (const value of new Set(input.getAll(key).map(v => v.trim()).filter(Boolean))) {
-      params.append(key, value)
-    }
+  for (const key of ['kategori', 'marka'] as const) {
+    const raw = input.getAll(key).map(filterKey).filter(Boolean)
+    const valid = new Set(raw.map(value => options[key].get(value)).filter(Boolean))
+    for (const value of valid) if (value) params.append(key, value)
+    // An entirely unknown selection must not broaden the search to all products.
+    if (raw.length && !valid.size) params.set(key, raw[0])
   }
   return params
+}
+
+export function trackingParams(input: URLSearchParams) {
+  const result = new URLSearchParams()
+  for (const [key, value] of input) {
+    if (/^utm_[a-z0-9_]+$/i.test(key)) result.append(key, value)
+  }
+  return result
 }
 
 export function filterCounts(search: (q: URLSearchParams) => Listing[], params: URLSearchParams) {
@@ -54,6 +69,7 @@ export function filterCounts(search: (q: URLSearchParams) => Listing[], params: 
 export function createSearch<T extends Listing>(products: readonly T[]) {
   const searchIndex = products.map((product) => ({
     product,
+    fits: product.fits.map(f => ({ ...f, brand: filterKey(f.brand), model: filterKey(modelLabel(f)) })),
     references: product.oem.map(normalize),
     fields: [
       product.name,
@@ -67,23 +83,23 @@ export function createSearch<T extends Listing>(products: readonly T[]) {
   return function searchProducts(params: URLSearchParams): T[] {
     const categories = new Set(params.getAll('kategori'))
     const brands = new Set(params.getAll('marka'))
-    const brand = params.get('arac'),
-      model = params.get('model'),
+    const brand = filterKey(params.get('arac') || ''),
+      model = filterKey(params.get('model') || ''),
       year = params.get('yil')
     const raw = params.get('parca')?.trim() || ''
     const terms = raw.slice(0, 120).split(/\s+/).map(normalize).filter(Boolean)
     if (raw.length > 120 || (raw && !terms.length) || (year && !/^\d{4}$/.test(year))) return []
     const reference = terms.join('')
     const matches: T[] = []
-    for (const { product: p, references, fields } of searchIndex) {
+    for (const { product: p, references, fields, fits } of searchIndex) {
       if ((categories.size && !categories.has(p.category)) || (brands.size && !brands.has(p.brand)))
         continue
       if (
         (brand || model || year) &&
-        !p.fits.some(
+        !fits.some(
           (f) =>
             (!brand || brand === f.brand) &&
-            (!model || model === modelLabel(f)) &&
+            (!model || model === f.model) &&
             (!year ||
               (f.from !== undefined && f.to !== undefined && f.from <= +year && +year <= f.to)),
         )

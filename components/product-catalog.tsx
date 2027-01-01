@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 import type { Listing } from '@/lib/data'
-import { catalogParams, createSearch, filterCounts, vehicleLink } from '@/lib/search'
+import { catalogParams, createSearch, filterCounts, trackingParams, vehicleLink } from '@/lib/search'
 import {
   ArrowUpDown,
   Check,
@@ -38,8 +38,7 @@ function Filters({
   onToggleBrand,
   onClear,
 }: FiltersProps) {
-  const hasActive =
-    useSearchParams().size > 0 || selectedCategories.length > 0 || selectedBrands.length > 0
+  const hasActive = catalogParams(useSearchParams()).size > 0
 
   return (
     <div>
@@ -140,8 +139,8 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
   const searchProducts = useMemo(() => createSearch(products), [products])
   const params = catalogParams(useSearchParams())
   const counts = filterCounts(searchProducts, params)
-  const selectedCategories = params.getAll('kategori')
-  const selectedBrands = params.getAll('marka')
+  const selectedCategories = categories.filter(c => params.has('kategori', c.slug)).map(c => c.slug)
+  const selectedBrands = brands.filter(b => params.has('marka', b.name)).map(b => b.name)
   const sort = params.get('sira') || 'featured'
   const page = Number(params.get('sayfa') || 1)
   const query = ['arac', 'model', 'yil', 'parca']
@@ -149,6 +148,11 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
     .filter(Boolean)
     .join(' · ')
   const inquiry = vehicleLink(params)
+  function navigate(next: URLSearchParams) {
+    for (const [key, value] of trackingParams(new URLSearchParams(window.location.search)))
+      next.append(key, value)
+    window.history.pushState(null, '', '/urunler' + (next.size ? '?' + next : ''))
+  }
   function change(key: string, value: string, toggle = false) {
     const next = catalogParams(new URLSearchParams(window.location.search))
     next.delete('sayfa')
@@ -156,15 +160,15 @@ export function ProductCatalog({ products }: { products: Listing[] }) {
     else if (toggle) next.append(key, value)
     else if (value === 'featured' || (key === 'sayfa' && value === '1')) next.delete(key)
     else next.set(key, value)
-    window.history.pushState(null, '', '/urunler' + (next.size ? '?' + next : ''))
+    navigate(catalogParams(next))
   }
   const toggleCategory = (v: string) => change('kategori', v, true)
   const toggleBrand = (v: string) => change('marka', v, true)
-  const clearFilters = () => window.history.pushState(null, '', '/urunler')
+  const clearFilters = () => navigate(new URLSearchParams())
   const clearSearch = () => {
     const next = new URLSearchParams(params)
     for (const key of ['arac', 'model', 'yil', 'parca', 'sayfa']) next.delete(key)
-    window.history.pushState(null, '', '/urunler' + (next.size ? '?' + next : ''))
+    navigate(next)
   }
   const setPage = (v: number) => {
     change('sayfa', String(v))

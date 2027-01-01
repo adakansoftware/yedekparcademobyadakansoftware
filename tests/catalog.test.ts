@@ -20,6 +20,13 @@ const searchProducts = createSearch(products)
 const modelsFor = (brand: string) => vehicleOptions.find((v) => v.brand === brand)?.models || []
 const find = (args: Record<string, string>) => searchProducts(new URLSearchParams(args))
 
+test('Katalog URL değerleri harf büyüklüğünden bağımsızdır', () => {
+  const params = catalogParams(new URLSearchParams('marka=bosch&marka=YOK&arac=volkswagen&model=golf+vii'))
+  assert.deepEqual(params.getAll('marka'), ['Bosch'])
+  assert.deepEqual(searchProducts(params).map(p => p.slug), ['bosch-on-fren-balatasi'])
+  assert.deepEqual(searchProducts(catalogParams(new URLSearchParams('marka=yok'))), [])
+})
+
 test('Filtre sayıları diğer seçim ve araç koşullarını korur', () => {
   const params = new URLSearchParams('arac=Volkswagen&yil=2016&marka=Bosch&kategori=fren-sistemleri')
   const { categoryCounts, brandCounts } = filterCounts(searchProducts, params)
